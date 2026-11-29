@@ -1,3 +1,5 @@
+import type { OpponentMove } from './opponent.ts';
+
 export type ActionType = 
   | 'LIGHT' 
   | 'HEAVY' 
@@ -13,7 +15,7 @@ export type EntityStatus = 'IDLE' | 'WINDUP' | 'ACTIVE' | 'RECOVERY' | 'STUNNED'
 export type AIMode = 'BALANCED' | 'PATIENT' | 'TRICKY' | 'CAUTIOUS' | 'AGGRESSIVE';
 
 // Run-scoped roguelike perks. Picked one-of-three after each win; wiped on
-// loss or on returning to the title screen. See engine/perks.ts.
+// loss or on returning to the title screen. See perks.ts.
 export type PerkId =
   | 'WIDE_PARRY'
   | 'FAST_HEAL'
@@ -30,7 +32,7 @@ export interface PerkDef {
 }
 
 // Aggregate effect of every perk currently held, derived fresh each frame
-// from GameState.perks — see engine/perks.ts#getPerkModifiers. Kept as
+// from GameState.perks — see perks.ts#getPerkModifiers. Kept as
 // multipliers/deltas (rather than mutating the base constants) so perks
 // never touch the underlying balance for a fresh, perk-less run.
 export interface PerkModifiers {
@@ -104,7 +106,7 @@ export interface ShakeState {
 }
 
 export interface GameState {
-  status: 'MENU' | 'PLAYING' | 'PAUSED' | 'GAME_OVER_WIN' | 'GAME_OVER_LOSE';
+  status: 'MENU' | 'CONNECTING' | 'LINK_LOST' | 'PLAYING' | 'PAUSED' | 'GAME_OVER_WIN' | 'GAME_OVER_LOSE';
   player: EntityState & {
     stamina: number;
     staminaRegenDelay: number; // ms remaining before regen resumes after a spend
@@ -113,13 +115,22 @@ export interface GameState {
     riposteMs: number;         // ms remaining to commit a punish after a perfect parry
     riposteQueued: boolean;    // true while the in-flight attack is the empowered riposte
   };
-  ai: EntityState & { mode: AIMode; stats: any; lockedAction: ActionType | null; difficulty: DifficultyModifiers };
+  practice: boolean;
+  ai: EntityState & {
+    mode: AIMode;
+    intent: string;
+    queue: OpponentMove[];
+    inputs: number;
+    plans: number;
+    difficulty: DifficultyModifiers;
+  };
   history: ActionType[];
   logs: CombatLog[];
-  brainTimer: number;
+  elapsedMs: number;
+  round: number;
 
   // Perks held for the current run (see PerkId above). Empty on a fresh run;
-  // carried forward by useGameEngine when continuing a streak.
+  // carried forward by useDuel when continuing a streak.
   perks: PerkId[];
 
 
@@ -135,4 +146,6 @@ export interface GameState {
 export interface ProgressionMeta {
   bestStreak: number;
   unlockedCounter: boolean;
+  wins: number;
+  losses: number;
 }

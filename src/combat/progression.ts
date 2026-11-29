@@ -1,4 +1,4 @@
-import { DifficultyModifiers, ProgressionMeta } from './types';
+import type { DifficultyModifiers, ProgressionMeta } from './model.ts';
 
 const STORAGE_KEY = 'adaptive-ai-npc:progression';
 
@@ -8,6 +8,8 @@ export const UNLOCK_COUNTER_STREAK = 3;
 export const DEFAULT_META: ProgressionMeta = {
   bestStreak: 0,
   unlockedCounter: false,
+  wins: 0,
+  losses: 0,
 };
 
 export function loadMeta(): ProgressionMeta {
@@ -15,9 +17,12 @@ export function loadMeta(): ProgressionMeta {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return { ...DEFAULT_META };
     const parsed = JSON.parse(raw);
+    const counter = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : 0;
     return {
-      bestStreak: typeof parsed.bestStreak === 'number' ? parsed.bestStreak : 0,
-      unlockedCounter: !!parsed.unlockedCounter,
+      wins: counter(parsed.wins),
+      losses: counter(parsed.losses),
+      bestStreak: counter(parsed.bestStreak),
+      unlockedCounter: parsed.unlockedCounter === true,
     };
   } catch {
     return { ...DEFAULT_META };

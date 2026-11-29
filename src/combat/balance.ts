@@ -1,4 +1,4 @@
-import { ActionDef, ActionType, GameState } from './types';
+import type { ActionDef, ActionType, GameState } from './model.ts';
 
 // Parry is a timing skill, not a status check: a parry input only fully
 // negates and stuns if the incoming hit lands within this opening slice of
@@ -84,6 +84,7 @@ export const ACTIONS: Record<ActionType, ActionDef> = {
 
 export const INITIAL_STATE: GameState = {
   status: 'MENU',
+  practice: false,
   player: {
     id: 'PLAYER',
     hp: 100,
@@ -110,13 +111,16 @@ export const INITIAL_STATE: GameState = {
     hitProcessed: false,
     thinkTimer: 500,
     mode: 'BALANCED',
-    stats: { dodgeRate: 0, parryRate: 0, heavyRate: 0, healRate: 0 },
-    lockedAction: null,
+    queue: [],
+    intent: '',
+    inputs: 0,
+    plans: 0,
     difficulty: { tier: 0, thinkMultiplier: 1, damageMultiplier: 1, hpBonus: 0 },
   },
   history: [],
   logs: [],
-  brainTimer: 0,
+  elapsedMs: 0,
+  round: 1,
   perks: [],
   hitStopMs: 0,
   slowMoMs: 0,

@@ -1,4 +1,4 @@
-import { PerkDef, PerkId, PerkModifiers } from './types';
+import type { PerkDef, PerkId, PerkModifiers } from './model.ts';
 
 // A light roguelike layer on top of the existing streak system: after every
 // win the player picks one of three perks for the *current run only* (see

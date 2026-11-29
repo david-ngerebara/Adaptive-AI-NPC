@@ -1,42 +1,62 @@
-# Adaptive AI NPC
-### An opponent that learns your habits. Can you outsmart it?
+# Pattern Break · Adaptive AI NPC
 
-AI is incredibly powerful, but intelligence isn't the same as mastery. Even the smartest AI follows rules, and those rules can be learned, predicted, and outplayed.
+Fight Echo-01 on Nightfall Rooftop. An OpenAI model chooses the rival’s moves from the current fight state. The browser resolves the windups, strikes, parries and damage in real time. [Play the game](https://adaptive-ai-npc.vercel.app/)
 
-I wanted to build a game where players could experience that idea firsthand: an opponent that studies how you play and changes its strategy, but can still be beaten by someone who learns to outsmart it.
+## Run locally
 
-**Play it:** [Adaptive AI NPC](https://adaptive-ai-npc.vercel.app/)
+Use Node 22.18 or newer.
 
-## What it does
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
-Adaptive AI NPC is a browser-based 1v1 fighting game where the opponent analyzes your behavior and adapts to your playstyle.
+Open the local address printed by Vite. For a model duel, enter an OpenAI project API key in `.env.local` under `OPENAI_API_KEY`, then restart the dev server. The default model is `gpt-4.1-mini`. Set `OPENAI_MODEL` to another Responses API model that supports the supplied structured-output schema if needed. Both settings belong on the server. A blank key enables a clearly labeled offline practice drill.
 
-- **Behavior profiling:** The AI analyzes the player's last 20 actions every second and classifies their playstyle as Aggressive, Patient, Tricky, Cautious, or Balanced.
-- **Pattern recognition:** Repeating the same moves makes the opponent recognize your habits and choose counters.
-- **Skill-based combat:** Stamina management, parries, ripostes, and dodges reward timing and strategy instead of simply pressing buttons repeatedly.
-- **Difficulty progression:** Winning streaks increase the opponent's difficulty by adjusting its reaction speed, damage, and health.
-- **Unlockable progression:** Win streaks also connect to permanent abilities and run-specific perks.
-- **Live AI telemetry:** A Neural Tactical Engine panel shows how the opponent is interpreting your behavior.
+## Deploy on Vercel
 
-For example, if you keep using light attacks, the opponent can recognize the pattern and respond with a counter or parry. You'll have to change your strategy if you want to keep winning.
+Import this repository using the Vite preset, with the repository root as the project root, `npm run build` as the build command and `dist` as the output directory. Vercel serves the Node function in `api/opponent.js` alongside the built client. Set `OPENAI_API_KEY` for the target environment in **Project Settings → Environment Variables** and redeploy. The key is never sent to the browser.
 
-## How I built it
+A status check at `GET /api/opponent` reports whether a key is configured. The first duel validates model access. Live play uses the project’s API credits, typically one request per five opponent inputs. The endpoint caps payload size and output tokens, and enforces a per-instance minute limit. For a public deployment, use platform-wide rate limits to enforce a shared traffic allowance across instances.
 
-I built the game using:
+## Play
 
-- React 19
-- TypeScript
-- Vite
-- Tailwind CSS
-- Motion
+Start a duel or choose Practice for a fixed sparring drill. Tap a move or use the keyboard.
 
-One architectural decision I'm particularly proud of is keeping the combat simulation separate from React. The game simulation runs through its own update function, while React is responsible for displaying the latest state.
+| Key | Move | Effect |
+| --- | --- | --- |
+| J | Light strike | Fast 10-damage hit |
+| K | Heavy strike | 30 damage after a longer windup |
+| L | Dodge | Evade an incoming hit |
+| U | Parry | Time a guard to stun Echo and open a riposte |
+| I | Heal | Recover up to 30 HP |
+| O | Counter | Reflect a hit after unlocking the stance |
+| Esc | Pause / resume | Freeze the current duel |
 
-The AI itself is **rule-based**, not a traditionally trained machine-learning model. It analyzes recent player actions, identifies patterns, and chooses strategies based on predefined rules.
+Each model duel win offers a run perk while upgrades remain. Three consecutive wins permanently unlock Counter. Best streak and Counter unlocks carry forward from existing saves on the same origin. Win and loss totals begin with this version. Practice rounds do not affect records.
 
-I wanted the AI to be understandable, not just unpredictable. That's also why I added the live telemetry panel: players can see how the opponent interprets their behavior.
+## How Echo fights
 
-## Challenges I ran into
+The server sends health, stamina, current actions, threat tier, recent player inputs and any remaining queued moves to the OpenAI Responses API. A structured response contains five legal moves, a stance and a short public callout. Echo executes those moves in order, subject to windup, stun and recovery. The client requests the next plan before the current one runs out. Combat pauses if the queue empties or the connection fails. Retry resumes the same duel.
+
+## Project layout
+
+| Location | Responsibility |
+| --- | --- |
+| `src/combat/` | Combat timing, model-move execution, player actions, perks and local progression |
+| `src/arena/` | Fighters, HUD, move deck, intel and touch layouts |
+| `src/app/` | React entry point, navigation, field guide and records |
+| `server/` | Snapshot validation and the server-side OpenAI request |
+| `api/` | Vercel function entry point |
+| `public/art/` | Optimized rooftop and fighter artwork |
+| `tests/` | Model contract, combat and saved-progress regression checks |
+
+`npm test` runs the regression suite without a key. `npm run lint` checks TypeScript. `npm run build && npm run preview` serves a local production build with the same opponent endpoint.
+
+## Notes from the original rule-based prototype
+
+### Challenges I ran into
 
 One of the hardest mechanics to balance was parrying.
 
@@ -48,7 +68,7 @@ Another challenge was synchronizing hit-stop and slow-motion effects without dis
 
 I also spent time balancing the adaptive opponent. I wanted it to punish predictable behavior without making the game feel unfair or impossible to win.
 
-## What I'm proud of
+### What I'm proud of
 
 I'm especially proud that I was able to make a relatively simple rule-based system feel responsive and intelligent.
 
@@ -56,20 +76,11 @@ I didn't need to train a massive model to create an opponent that could recogniz
 
 I'm also proud of separating the game simulation from the interface and building a telemetry panel that makes the AI's decisions easier to understand.
 
-## What I learned
+### What I learned
 
 This project taught me that simple systems can produce surprisingly interesting behavior when their rules are designed carefully.
 
 I also learned more about game architecture, state updates, timing, and balancing mechanics. Most importantly, I realized that an AI opponent doesn't have to be unbeatable to feel intelligent. Sometimes the most interesting opponent is one that adapts to you but still gives you a chance to outsmart it.
-
-## What's next?
-
-I'd like to keep expanding the game with:
-
-- Global leaderboards and player statistics.
-- More opponent strategies and counter-patterns.
-- Additional abilities, perks, and roguelike combinations.
-- More detailed telemetry explaining why the AI makes certain decisions.
 
 ## Development tools
 

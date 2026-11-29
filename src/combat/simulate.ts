@@ -5,13 +5,12 @@ import {
   SLOWMO_DURATION_MS, SLOWMO_FACTOR,
   SHAKE_LIGHT, SHAKE_HEAVY, SHAKE_PARRY, SHAKE_COUNTER, SHAKE_RIPOSTE,
   DAMAGE_NUMBER_LIFETIME_MS, RIPOSTE_WINDOW_MS, RIPOSTE_DAMAGE_MULT,
-} from './constants';
-import { GameState, EntityState, ActionType, AIMode, PerkModifiers } from './types';
-import { getPerkModifiers } from './perks';
+} from './balance.ts';
+import type { GameState, EntityState, PerkModifiers } from './model.ts';
+import { getPerkModifiers } from './perks.ts';
 
-function addLog(state: GameState, text: string, side: 'PLAYER' | 'AI' | 'SYSTEM') {
-  state.logs.push({ id: Math.random(), time: Date.now(), text, side });
-}
+import { processAILogic } from './opponent.ts';
+import { addLog } from './events.ts';
 
 // --- Juice helpers ---
 
@@ -30,7 +29,7 @@ function triggerSlowMo(state: GameState, ms: number) {
 }
 
 function spawnDamageNumber(state: GameState, side: 'PLAYER' | 'AI', amount: number, isHeal: boolean, isCounter: boolean = false, isRiposte: boolean = false) {
-  state.damageNumbers.push({ id: Math.random(), side, amount: Math.round(amount), isHeal, isCounter, isRiposte, time: Date.now() });
+  state.damageNumbers.push({ id: Math.random(), side, amount: Math.round(amount), isHeal, isCounter, isRiposte, time: state.elapsedMs });
 }
 
 // A landed hit either extends the current side's combo or, if the other
@@ -52,6 +51,7 @@ function breakCombo(state: GameState) {
 export function advanceFrame(state: GameState, delta: number) {
   if (state.status !== 'PLAYING') return;
 
+  state.elapsedMs += delta;
   // Screen shake decays in real time regardless of hit-stop/slow-mo below.
   if (state.shake.timer > 0) {
     state.shake.timer = Math.max(0, state.shake.timer - delta);
@@ -91,17 +91,15 @@ export function advanceFrame(state: GameState, delta: number) {
   if (state.player.hp <= 0 && state.status === 'PLAYING') {
     state.player.hp = 0;
     state.status = 'GAME_OVER_LOSE';
-    addLog(state, 'Simulation Failed. Subject Terminated.', 'SYSTEM');
+    addLog(state, 'Echo-01 wins the duel.', 'SYSTEM');
   }
   if (state.ai.hp <= 0 && state.status === 'PLAYING') {
     state.ai.hp = 0;
     state.status = 'GAME_OVER_WIN';
-    addLog(state, 'Simulation Complete. Target Neutralized.', 'SYSTEM');
+    addLog(state, 'Challenger wins the duel.', 'SYSTEM');
   }
   
-  // Cleanup old logs
-  const now = Date.now();
-  state.logs = state.logs.filter(l => now - l.time < 3000);
+  const now = state.elapsedMs;
   state.damageNumbers = state.damageNumbers.filter(d => now - d.time < DAMAGE_NUMBER_LIFETIME_MS);
 }
 
@@ -111,7 +109,7 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
   entity.timer += delta;
   const actionDef = ACTIONS[entity.currentAction!];
   // Only the AI entity carries a difficulty modifier; players always hit at 1x.
-  const damageMultiplier = (entity as any).difficulty?.damageMultiplier ?? 1;
+  const damageMultiplier = entity.id === 'AI' ? state.ai.difficulty.damageMultiplier : 1;
   // Second Wind (FAST_HEAL) only ever applies to the player's own heal windup.
   const effectiveWindup = (entity.id === 'PLAYER' && entity.currentAction === 'HEAL')
     ? actionDef.windup * mods.healWindupMult
@@ -135,10 +133,10 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
         entity.hp = Math.min(entity.maxHp, entity.hp - actionDef.damage);
         entity.hitProcessed = true;
         addLog(state, `${entity.id} heals!`, entity.id);
-        spawnDamageNumber(state, entity.id as 'PLAYER' | 'AI', healAmount, true);
+        spawnDamageNumber(state, entity.id, healAmount, true);
       } else {
         // Attack
-        const isRiposte = entity.id === 'PLAYER' && (entity as any).riposteQueued;
+        const isRiposte = entity.id === 'PLAYER' && state.player.riposteQueued;
         let hit = true;
         let blocked = false;
         // A queued riposte is a guaranteed punish — it bypasses the AI's
@@ -155,7 +153,7 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
           // Momentum: a clean dodge is treated as its own skill payoff,
           // opening the same riposte window a perfect parry would.
           if (target.id === 'PLAYER' && mods.momentum) {
-            (state.player as any).riposteMs = RIPOSTE_WINDOW_MS;
+            state.player.riposteMs = RIPOSTE_WINDOW_MS;
             addLog(state, 'Momentum! Riposte window open!', 'SYSTEM');
           }
         } else if (target.status === 'ACTIVE' && target.currentAction === 'PARRY') {
@@ -179,7 +177,7 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
             // Only the player gets the riposte payoff — the AI already
             // reacts algorithmically and doesn't need a skill reward.
             if (target.id === 'PLAYER') {
-              (state.player as any).riposteMs = RIPOSTE_WINDOW_MS;
+              state.player.riposteMs = RIPOSTE_WINDOW_MS;
               addLog(state, 'Riposte window open!', 'SYSTEM');
             }
           } else {
@@ -193,11 +191,11 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
           entity.status = 'STUNNED';
           entity.timer = 0;
           addLog(state, `${target.id} counters for ${COUNTER_DAMAGE}!`, target.id);
-          spawnDamageNumber(state, entity.id as 'PLAYER' | 'AI', COUNTER_DAMAGE, false, true);
+          spawnDamageNumber(state, entity.id, COUNTER_DAMAGE, false, true);
           triggerHitStop(state, HITSTOP_COUNTER_MS);
           triggerShake(state, SHAKE_COUNTER);
           // The counter is the target's answer — it flips the combo to them.
-          registerComboHit(state, target.id as 'PLAYER' | 'AI');
+          registerComboHit(state, target.id);
         }
 
         if (hit) {
@@ -210,8 +208,8 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
           }
           target.hp -= dmg;
           addLog(state, isRiposte ? `${entity.id} lands a RIPOSTE for ${dmg}!` : `${entity.id} hits for ${dmg}!`, entity.id);
-          spawnDamageNumber(state, target.id as 'PLAYER' | 'AI', dmg, false, false, isRiposte);
-          registerComboHit(state, entity.id as 'PLAYER' | 'AI');
+          spawnDamageNumber(state, target.id, dmg, false, false, isRiposte);
+          registerComboHit(state, entity.id);
 
           const isHeavyHit = entity.currentAction === 'HEAVY' || entity.currentAction === 'DELAYED';
           triggerHitStop(state, isRiposte ? HITSTOP_RIPOSTE_MS : isHeavyHit ? HITSTOP_HEAVY_MS : HITSTOP_LIGHT_MS);
@@ -224,7 +222,7 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
             spawnDamageNumber(state, 'PLAYER', healAmt, true);
           }
         }
-        if (isRiposte) (entity as any).riposteQueued = false;
+        if (isRiposte) state.player.riposteQueued = false;
         entity.hitProcessed = true;
       }
     }
@@ -262,148 +260,4 @@ function processPlayerResources(player: GameState['player'], delta: number) {
   } else if (player.stamina < STAMINA_MAX) {
     player.stamina = Math.min(STAMINA_MAX, player.stamina + (STAMINA_REGEN_PER_SEC / 1000) * delta);
   }
-}
-
-function processAILogic(state: GameState, delta: number) {
-  const ai = state.ai;
-  const player = state.player;
-
-  // 0. Pattern recognition: two identical player actions in a row locks
-  // the AI onto a hard counter for that specific move. This is instant
-  // (not gated by the 1s brain tick) so spamming one button gets punished
-  // right away instead of after a slow rolling-average threshold.
-  updateLockedAction(state);
-
-  // 1. Brain Analysis tick
-  state.brainTimer += delta;
-  if (state.brainTimer >= 1000) {
-    state.brainTimer = 0;
-    updateAIBrain(state);
-  }
-
-  // 2. Action Selection
-  if (ai.status === 'IDLE') {
-    ai.thinkTimer -= delta;
-    if (ai.thinkTimer <= 0) {
-      const nextAction = chooseAIAction(state);
-      if (nextAction !== null) {
-        ai.status = 'WINDUP';
-        ai.currentAction = nextAction;
-        ai.timer = 0;
-      }
-      // Reset thinking delay, scaled by the current difficulty tier so higher
-      // streaks make the AI re-decide (and thus react) noticeably faster.
-      const thinkMult = ai.difficulty?.thinkMultiplier ?? 1;
-      ai.thinkTimer = (150 + Math.random() * 200) * thinkMult;
-    }
-  }
-}
-
-function updateLockedAction(state: GameState) {
-  const h = state.history;
-  if (h.length < 2) return;
-
-  const last = h[h.length - 1];
-  const prev = h[h.length - 2];
-
-  // Two of the same action back-to-back = the AI has "read" the pattern.
-  // This overwrites any previous lock, so two-in-a-row of a *different*
-  // move is exactly what breaks an old lock and establishes a new one.
-  if (last === prev && state.ai.lockedAction !== last) {
-    state.ai.lockedAction = last;
-    addLog(state, `AI reads your ${ACTIONS[last].name} pattern!`, 'SYSTEM');
-  }
-}
-
-function updateAIBrain(state: GameState) {
-  const history = state.history;
-  if (history.length < 5) return;
-
-  let dodges = 0, parries = 0, heavies = 0, heals = 0;
-  history.forEach(a => {
-    if (a === 'DODGE') dodges++;
-    if (a === 'PARRY') parries++;
-    if (a === 'HEAVY') heavies++;
-    if (a === 'HEAL') heals++;
-  });
-
-  const total = history.length;
-  const dodgeRate = dodges / total;
-  const parryRate = parries / total;
-  const heavyRate = heavies / total;
-  const healRate = heals / total;
-
-  let newMode: AIMode = 'BALANCED';
-  
-  // Rule-based override hierarchy based on threat level of player spam
-  if (dodgeRate >= 0.25) newMode = 'PATIENT';
-  else if (parryRate >= 0.25) newMode = 'TRICKY';
-  else if (healRate >= 0.15) newMode = 'AGGRESSIVE';
-  else if (heavyRate >= 0.25) newMode = 'CAUTIOUS';
-
-  state.ai.mode = newMode;
-  state.ai.stats = { dodgeRate, parryRate, heavyRate, healRate };
-}
-
-function chooseAIAction(state: GameState): ActionType | null {
-  const mode = state.ai.mode;
-  const p = state.player;
-  const locked = state.ai.lockedAction;
-
-  // Hard counter: the AI has read a repeated 2x pattern and reacts to it
-  // with certainty, overriding the slower rate-based mode logic below.
-  if (locked) {
-    if (p.status === 'WINDUP' && p.currentAction === locked) {
-      if (locked === 'HEAVY') return 'DODGE';
-      if (locked === 'LIGHT') return 'PARRY';
-      if (locked === 'HEAL') return 'LIGHT'; // punish the long heal windup
-    }
-    // DODGE/PARRY have zero windup, so there's no windup frame to react
-    // to - counter them at the point they actually become exploitable instead.
-    if (locked === 'DODGE' && p.status === 'ACTIVE' && p.currentAction === 'DODGE') {
-      return 'DELAYED';
-    }
-    if (locked === 'PARRY' && p.status === 'IDLE') {
-      // Bait with feints instead of throwing real attacks into a parry-happy player
-      return Math.random() > 0.4 ? 'FEINT' : 'LIGHT';
-    }
-  }
-
-  // Defensive overrides (Reactive to current state)
-  if (p.status === 'WINDUP' && p.currentAction === 'HEAVY') {
-    if (mode === 'CAUTIOUS') return 'DODGE';
-    if (mode === 'TRICKY' || mode === 'BALANCED') return 'PARRY';
-  }
-  
-  if (p.status === 'WINDUP' && p.currentAction === 'LIGHT' && mode === 'CAUTIOUS') {
-    return 'DODGE';
-  }
-
-  // Strategic choices based on Mode
-  if (mode === 'PATIENT') {
-    if (p.status === 'ACTIVE' && p.currentAction === 'DODGE') return 'DELAYED';
-    return null; // Wait
-  }
-  
-  if (mode === 'TRICKY') {
-    // 50% chance to feint when attacking
-    return Math.random() > 0.5 ? 'FEINT' : 'HEAVY';
-  }
-  
-  if (mode === 'AGGRESSIVE') {
-    // Relentless light attacks to prevent healing
-    return 'LIGHT';
-  }
-  
-  if (mode === 'CAUTIOUS') {
-    // Wait for player to act, occasional light attacks
-    return Math.random() > 0.7 ? 'LIGHT' : null;
-  }
-
-  // BALANCED
-  const rand = Math.random();
-  if (rand > 0.7) return 'LIGHT';
-  if (rand > 0.9) return 'HEAVY';
-  if (rand > 0.95) return 'DODGE';
-  return null;
 }
