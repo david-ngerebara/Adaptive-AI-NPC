@@ -23,7 +23,7 @@ export function Intel({ duel, setup }: { duel: Duel; setup: () => void }) {
       <div className="intel-body">
         <div className="identity">
           <div className="portrait">
-            <img src="/art/echo-stickman-portrait.webp" alt="" />
+            <img src="/art/fighters/echo-portrait.webp" alt="" />
           </div>
           <div>
             <small>OPPONENT / CPU</small>

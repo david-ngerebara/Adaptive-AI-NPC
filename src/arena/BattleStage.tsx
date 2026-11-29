@@ -45,7 +45,7 @@ function Fighter({ unit, state }: { unit: EntityState; state: GameState }) {
           aria-label={
             cpu
               ? 'Echo, a stick fighter with a violet ponytail and pink bomber jacket'
-              : 'Challenger, a stick fighter with spiky blue hair and a cyan varsity vest'
+              : 'Challenger, a stick fighter with spiky blue hair and a cyan track jacket'
           }
         />
         {state.damageNumbers

@@ -249,11 +249,11 @@
 .fighter-art {
   width: min(100cqw, 100cqh);
   aspect-ratio: 1;
-  background: url('/art/challenger-stickman.webp') 0 100% / 300% 100% no-repeat;
+  background: url('/art/fighters/challenger.webp') 0 100% / 300% 100% no-repeat;
   filter: drop-shadow(0 0 1px #8cedff) drop-shadow(0 2px 2px #09132a);
 }
 .echo .fighter-art {
-  background-image: url('/art/echo-stickman.webp');
+  background-image: url('/art/fighters/echo.webp');
   filter: drop-shadow(0 0 1px #ffb4e5) drop-shadow(0 2px 2px #220c29);
 }
 .fighter[data-phase='ACTIVE'][data-attack='true'] .fighter-art {
@@ -297,7 +297,8 @@
   transform: translateX(calc(var(--forward) * -2cqw)) rotate(calc(var(--forward) * -4deg));
 }
 .fighter[data-phase='ACTIVE'][data-attack='true'] .body-sprite {
-  transform: translateX(calc(var(--forward) * 22cqw)) scale(1.09, 0.96);
+  transform: translateX(calc(var(--forward) * 33cqw)) scale(1.09, 0.96);
+  transition-duration: 55ms;
 }
 .fighter[data-phase='DODGE'] .body-sprite {
   transform: translateX(calc(var(--forward) * -6cqw));
