@@ -13,7 +13,7 @@ export function Intel({ duel, setup }: { duel: Duel; setup: () => void }) {
           <BrainCircuit />
           <h2>Opponent intel</h2>
         </div>
-        <span className="signal" aria-hidden="true">
+        <span className="signal" aria-hidden="true" data-receiving={game.status === 'CONNECTING'}>
           <i />
           <i />
           <i />
@@ -109,7 +109,7 @@ export function CombatLog({ duel }: { duel: Duel }) {
       ) : (
         <ol>
           {logs.map((log) => (
-            <li key={log.id}>
+            <li key={log.id} data-side={log.side}>
               <time>{clock(log.time)}</time>
               <span>{log.text.replaceAll('PLAYER', 'Challenger').replaceAll('AI', 'Echo')}</span>
             </li>

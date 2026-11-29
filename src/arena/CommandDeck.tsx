@@ -1,9 +1,17 @@
-import { Gamepad2, Keyboard, LockKeyhole, Zap } from 'lucide-react';
+import { Gamepad2, Keyboard, LockKeyhole, Volume2, VolumeX, Zap } from 'lucide-react';
 import { canUse, cooldown, moveCost } from '../combat/player';
 import type { Duel } from '../combat/useDuel';
 import { commands } from './commands';
 
-export function CommandDeck({ duel }: { duel: Duel }) {
+export function CommandDeck({
+  duel,
+  soundEnabled,
+  toggleSound,
+}: {
+  duel: Duel;
+  soundEnabled: boolean;
+  toggleSound: () => void;
+}) {
   const { game, meta, act } = duel;
   return (
     <section className="panel deck">
@@ -12,9 +20,22 @@ export function CommandDeck({ duel }: { duel: Duel }) {
           <Gamepad2 />
           <h2>Command deck</h2>
         </div>
-        <span className="deck-hint">
-          <Keyboard size={14} /> Keyboard / Touch
-        </span>
+        <div className="deck-tools">
+          <span className="deck-hint">
+            <Keyboard size={14} /> Keyboard / Touch
+          </span>
+          <button
+            type="button"
+            className="sound-toggle"
+            data-sound-toggle
+            aria-label="Button sounds"
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? 'Mute button sounds' : 'Enable button sounds'}
+            onClick={toggleSound}
+          >
+            {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+          </button>
+        </div>
       </div>
       <div className="commands">
         {commands.map(({ move, title, key, icon: Icon, color }) => {
@@ -24,6 +45,11 @@ export function CommandDeck({ duel }: { duel: Duel }) {
             <button
               key={move}
               className={'command ' + color + (locked ? ' locked' : '')}
+              data-engaged={
+                game.status === 'PLAYING' &&
+                game.player.currentAction === move &&
+                (game.player.status === 'WINDUP' || game.player.status === 'ACTIVE')
+              }
               disabled={!canUse(game, move, meta.unlockedCounter)}
               onClick={() => act(move)}
               title={locked ? 'Unlock after three consecutive model wins' : title + ' (' + key + ')'}

@@ -42,7 +42,7 @@ function Fighter({ unit, state }: { unit: EntityState; state: GameState }) {
         <span className="fighter-tag">{cpu ? 'CPU' : 'P1'}</span>
         <img
           src={'/art/' + key + '-' + pose + '.webp'}
-          alt={cpu ? 'Purple armored Echo android' : 'Lime-scarfed challenger'}
+          alt={cpu ? 'Magenta armored Echo android' : 'Cyan-scarfed challenger'}
           draggable="false"
         />
         {state.damageNumbers
@@ -189,6 +189,11 @@ export function BattleStage({ duel, onPerks }: { duel: Duel; onPerks: () => void
           </div>
           <Vitals unit={game.ai} />
         </div>
+        {menu && (
+          <div className="versus" aria-hidden="true">
+            VS
+          </div>
+        )}
         <Fighter unit={game.player} state={game} />
         <Fighter unit={game.ai} state={game} />
         {view.overlay && (

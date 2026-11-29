@@ -200,8 +200,9 @@ export function useDuel() {
 
   const act = useCallback(
     (move: PlayerMove) => {
-      playMove(session.game, move, session.meta.unlockedCounter);
-      paint();
+      const accepted = playMove(session.game, move, session.meta.unlockedCounter);
+      if (accepted) paint();
+      return accepted;
     },
     [session],
   );

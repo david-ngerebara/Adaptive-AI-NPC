@@ -7,7 +7,7 @@ export const commands = [
     key: 'J',
     title: 'Light strike',
     icon: Sword,
-    color: 'lime',
+    color: 'cyan',
     help: 'A quick 10-damage jab. Use it to punish a long windup.',
   },
   {
@@ -15,7 +15,7 @@ export const commands = [
     key: 'K',
     title: 'Heavy strike',
     icon: Swords,
-    color: 'orange',
+    color: 'pink',
     help: 'A slower 30-damage punch. Commit when your opponent is recovering.',
   },
   {
@@ -39,7 +39,7 @@ export const commands = [
     key: 'I',
     title: 'Heal',
     icon: HeartPulse,
-    color: 'teal',
+    color: 'ice',
     help: 'Recover up to 30 HP after an 800 ms windup. Healing costs no stamina.',
   },
   {
@@ -47,7 +47,7 @@ export const commands = [
     key: 'O',
     title: 'Counter',
     icon: ShieldPlus,
-    color: 'amber',
+    color: 'orchid',
     help: 'Reflect 25 damage and stun the attacker. Unlock with three consecutive model duel wins.',
   },
 ] as const satisfies readonly {

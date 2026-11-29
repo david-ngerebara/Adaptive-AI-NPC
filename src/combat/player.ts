@@ -30,7 +30,7 @@ export function canUse(state: GameState, move: PlayerMove, unlocked: boolean) {
 }
 
 export function playMove(state: GameState, move: PlayerMove, unlocked: boolean) {
-  if (!canUse(state, move, unlocked)) return;
+  if (!canUse(state, move, unlocked)) return false;
   const p = state.player;
   const cost = moveCost(state, move);
   const mods = getPerkModifiers(state.perks);
@@ -46,4 +46,5 @@ export function playMove(state: GameState, move: PlayerMove, unlocked: boolean) 
   if (p.riposteQueued) p.riposteMs = 0;
   state.history.push(move);
   if (state.history.length > 20) state.history.shift();
+  return true;
 }

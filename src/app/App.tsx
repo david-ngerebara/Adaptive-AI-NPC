@@ -7,9 +7,11 @@ import { commands } from '../arena/commands';
 import { getPerkDef } from '../combat/perks';
 import { useDuel } from '../combat/useDuel';
 import { Dialogs, type Sheet } from './Dialogs';
+import { useArcadeAudio } from './useArcadeAudio';
 
 export default function App() {
   const duel = useDuel();
+  const { enabled: soundEnabled, click, toggle: toggleSound } = useArcadeAudio();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const { game, pause, resume, act } = duel;
   const state = game.status;
@@ -32,20 +34,29 @@ export default function App() {
       const command = commands.find((c) => c.key === e.key.toUpperCase());
       if (command) {
         e.preventDefault();
-        act(command.move);
+        if (act(command.move)) click();
       }
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [state, pause, resume, act, sheet]);
+  }, [state, pause, resume, act, sheet, click]);
 
   const fighting = ['PLAYING', 'CONNECTING', 'PAUSED', 'LINK_LOST'].includes(state);
   return (
-    <div className={'app' + (fighting ? ' fighting' : '')}>
+    <div
+      className={'app' + (fighting ? ' fighting' : '')}
+      onClickCapture={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest('button:enabled:not([data-sound-toggle])')
+        )
+          click();
+      }}
+    >
       <header className="site-header">
         <div className="shell header-inner">
           <div className="brand">
-            <img src="/mark.svg" alt="" />
+            <img src="/icons/arena-96.png" alt="" width="48" height="48" />
             <span>
               ADAPTIVE <span>AI NPC</span>
             </span>
@@ -83,7 +94,8 @@ export default function App() {
               <i /> ADAPTIVE AI NPC
             </div>
             <h1>
-              Combat Arena<span>.</span>
+              Combat <em>Arena</em>
+              <span>.</span>
             </h1>
             <p>Challenge an OpenAI fighter in a real-time rooftop duel.</p>
           </div>
@@ -103,7 +115,7 @@ export default function App() {
         <div className="layout">
           <BattleStage duel={duel} onPerks={() => openSheet('perks')} />
           <Intel duel={duel} setup={() => openSheet('setup')} />
-          <CommandDeck duel={duel} />
+          <CommandDeck duel={duel} soundEnabled={soundEnabled} toggleSound={toggleSound} />
           <CombatLog duel={duel} />
         </div>
         {game.perks.length > 0 && (
