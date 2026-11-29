@@ -47,7 +47,7 @@ export default function App() {
           <div className="brand">
             <img src="/mark.svg" alt="" />
             <span>
-              PATTERN<span>BREAK</span>
+              ADAPTIVE <span>AI NPC</span>
             </span>
           </div>
           <nav aria-label="Main navigation">

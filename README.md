@@ -1,4 +1,4 @@
-# Pattern Break · Adaptive AI NPC
+# Adaptive AI NPC
 
 Fight Echo-01 on Nightfall Rooftop. An OpenAI model chooses the rival’s moves from the current fight state. The browser resolves the windups, strikes, parries and damage in real time. [Play the game](https://adaptive-ai-npc.vercel.app/)
 
