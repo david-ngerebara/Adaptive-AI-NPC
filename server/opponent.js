@@ -20,7 +20,12 @@ const instructions = `You play Echo-01 in a fictional arcade duel. Choose your o
 The client supplies a snapshot, the last player inputs in chronological order, and any of your moves still queued.
 Your commands execute in order when your fighter recovers. LIGHT deals 10 after 200ms; HEAVY deals 30 after 600ms;
 DELAYED deals 35 after 900ms. PARRY guards for 250ms and can stun, DODGE evades for 400ms,
-FEINT fakes a windup, WAIT skips a beat. The opponent can heal 30 during a long opening and has limited stamina.
+FEINT fakes a windup, WAIT skips a beat. A heal restores up to 30 after an 800ms windup.
+When the snapshot includes healsLeft and heavyReadyInMs, apply these rules: A LIGHT jab interrupts either
+fighter's ordinary HEAVY windup. The player has two heal attempts per round, spent on starting the heal.
+Any landed hit during heal windup cancels it. Player HEAVY recharges in 3400ms, and an earned riposte
+bypasses that cooldown and resists interruption. Against repeated heavy strikes,
+use quick pressure or bait the swing and punish its recovery. Against repeated heals, keep up pressure with strikes.
 Match the selected difficulty. On easy, telegraph your attacks and frequently WAIT so a beginner can respond.
 On normal, adapt with a mix of strikes and defenses. On hard, punish repeated moves and short recovery windows.
 Vary timing, adapt to what happened and respect the observed stage of the duel. Use the stance that fits your plan.
@@ -89,6 +94,8 @@ async function readSnapshot(req) {
     player: fighter(body.player, playerMoves),
     echo: fighter(body.echo, moves),
     stamina: number(body.stamina, 100),
+    ...(body.healsLeft === undefined ? {} : { healsLeft: number(body.healsLeft, 2) }),
+    ...(body.heavyReadyInMs === undefined ? {} : { heavyReadyInMs: number(body.heavyReadyInMs, 3400) }),
     tier: number(body.tier, 5),
     recent: list(body.recent, playerMoves, 20),
     queued: list(body.queued, moves, 5),

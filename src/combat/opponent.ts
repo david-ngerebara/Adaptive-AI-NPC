@@ -1,4 +1,5 @@
 import type { ActionType, EntityState, GameState } from './model.ts';
+import { cooldown } from './player.ts';
 
 export type OpponentMove =
   Extract<ActionType, 'LIGHT' | 'HEAVY' | 'DODGE' | 'PARRY' | 'FEINT' | 'DELAYED'> | 'WAIT';
@@ -32,6 +33,8 @@ export function snapshot(state: GameState) {
     tier: state.ai.difficulty.tier,
     difficulty: state.level,
     stamina: Math.floor(state.player.stamina),
+    healsLeft: state.player.healsLeft,
+    heavyReadyInMs: Math.ceil(cooldown(state, 'HEAVY')),
     recent: [...state.history],
     queued: [...state.ai.queue],
   };

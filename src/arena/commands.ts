@@ -1,5 +1,6 @@
 import { Sword, Swords, Wind, Shield, HeartPulse, ShieldPlus } from 'lucide-react';
 import type { PlayerMove } from '../combat/player';
+import { HEAVY_COOLDOWN_MS, HEALS_PER_ROUND } from '../combat/balance';
 
 export const commands = [
   {
@@ -8,7 +9,7 @@ export const commands = [
     title: 'Light strike',
     icon: Sword,
     color: 'cyan',
-    help: 'A quick 10-damage jab. Use it to punish a long windup.',
+    help: 'A quick 10-damage jab. Catch Echo winding up a heavy to interrupt it.',
   },
   {
     move: 'HEAVY',
@@ -16,7 +17,7 @@ export const commands = [
     title: 'Heavy strike',
     icon: Swords,
     color: 'pink',
-    help: 'A slower 30-damage punch. Commit when your opponent is recovering.',
+    help: `A 30-damage punch. A jab can interrupt the windup. Heavy recharges in ${HEAVY_COOLDOWN_MS / 1000}s. An earned riposte lets you use it early.`,
   },
   {
     move: 'DODGE',
@@ -40,7 +41,7 @@ export const commands = [
     title: 'Heal',
     icon: HeartPulse,
     color: 'ice',
-    help: 'Recover up to 30 HP after an 800 ms windup. Healing costs no stamina.',
+    help: `You have ${HEALS_PER_ROUND} attempts per round. Heal restores up to 30 HP after an 800 ms windup. Getting hit during the windup spends the charge and cancels the heal.`,
   },
   {
     move: 'COUNTER',

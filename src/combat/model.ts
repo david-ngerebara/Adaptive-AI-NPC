@@ -113,6 +113,8 @@ export interface GameState {
     staminaRegenDelay: number; // ms remaining before regen resumes after a spend
     parryCooldown: number;     // ms remaining before Parry can be used again
     counterCooldown: number;   // ms remaining before Counter Stance can be used again
+    heavyCooldown: number;
+    healsLeft: number;
     riposteMs: number;         // ms remaining to commit a punish after a perfect parry
     riposteQueued: boolean;    // true while the in-flight attack is the empowered riposte
   };

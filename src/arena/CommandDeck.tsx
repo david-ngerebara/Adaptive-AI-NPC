@@ -41,6 +41,10 @@ export function CommandDeck({
         {commands.map(({ move, title, key, icon: Icon, color }) => {
           const locked = move === 'COUNTER' && !meta.unlockedCounter;
           const delay = cooldown(game, move);
+          let detail = moveCost(game, move) + ' STA';
+          if (locked) detail = '3-win unlock';
+          else if (delay > 0) detail = (Math.ceil(delay / 100) / 10).toFixed(1) + 's';
+          else if (move === 'HEAL') detail = game.player.healsLeft + ' left';
           return (
             <button
               key={move}
@@ -54,6 +58,7 @@ export function CommandDeck({
               onClick={() => act(move)}
               title={locked ? 'Unlock after three consecutive model wins' : title + ' (' + key + ')'}
               aria-label={title + ' (' + key + ')'}
+              aria-describedby={'move-detail-' + move}
             >
               <div>
                 {locked ? <LockKeyhole /> : <Icon />}
@@ -63,12 +68,10 @@ export function CommandDeck({
                 {title.replace(' strike', '')}
                 <span className="strike-suffix">{title.endsWith(' strike') ? ' strike' : ''}</span>
               </strong>
-              <small>
-                {locked
-                  ? '3-win unlock'
-                  : delay > 0
-                    ? (delay / 1000).toFixed(1) + 's cooldown'
-                    : moveCost(game, move) + ' STA'}
+              <small id={'move-detail-' + move}>
+                {delay > 0 && <span className="sr-only">Cooldown </span>}
+                {detail}
+                {move === 'HEAL' && game.player.hp === game.player.maxHp && <span className="sr-only">. Health full.</span>}
               </small>
             </button>
           );

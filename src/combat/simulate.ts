@@ -129,8 +129,8 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
     if (actionDef.damage !== 0 && !entity.hitProcessed) {
       if (actionDef.damage < 0) {
         // Heal
-        const healAmount = -actionDef.damage;
-        entity.hp = Math.min(entity.maxHp, entity.hp - actionDef.damage);
+        const healAmount = Math.min(entity.maxHp - entity.hp, -actionDef.damage);
+        entity.hp += healAmount;
         entity.hitProcessed = true;
         addLog(state, `${entity.id} heals!`, entity.id);
         spawnDamageNumber(state, entity.id, healAmount, true);
@@ -211,6 +211,15 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
           spawnDamageNumber(state, target.id, dmg, false, false, isRiposte);
           registerComboHit(state, entity.id);
 
+          // A committed riposte keeps its earned opening even if the fighters trade.
+          const armoredRiposte = target.id === 'PLAYER' && state.player.riposteQueued;
+          const interruptsHeavy = target.currentAction === 'HEAVY' && entity.currentAction === 'LIGHT';
+          if (target.status === 'WINDUP' && !armoredRiposte && (target.currentAction === 'HEAL' || interruptsHeavy)) {
+            addLog(state, `${entity.id} interrupts ${target.id}'s ${target.currentAction === 'HEAL' ? 'heal' : 'heavy strike'}!`, entity.id);
+            target.status = 'RECOVERY';
+            target.timer = 0;
+          }
+
           const isHeavyHit = entity.currentAction === 'HEAVY' || entity.currentAction === 'DELAYED';
           triggerHitStop(state, isRiposte ? HITSTOP_RIPOSTE_MS : isHeavyHit ? HITSTOP_HEAVY_MS : HITSTOP_LIGHT_MS);
           triggerShake(state, isRiposte ? SHAKE_RIPOSTE : isHeavyHit ? SHAKE_HEAVY : SHAKE_LIGHT);
@@ -245,6 +254,7 @@ function processEntity(entity: EntityState, target: EntityState, state: GameStat
 }
 
 function processPlayerResources(player: GameState['player'], delta: number) {
+  player.heavyCooldown = Math.max(0, player.heavyCooldown - delta);
   if (player.parryCooldown > 0) {
     player.parryCooldown = Math.max(0, player.parryCooldown - delta);
   }

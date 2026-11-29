@@ -31,10 +31,10 @@ Tap a move or use the keyboard.
 | Key | Move | Effect |
 | --- | --- | --- |
 | J | Light strike | Fast 10-damage hit |
-| K | Heavy strike | 30 damage after a longer windup |
+| K | Heavy strike | 30 damage, 3.4-second recharge. A jab interrupts the windup. A riposte bypasses the recharge. |
 | L | Dodge | Evade an incoming hit |
 | U | Parry | Time a guard to stun Echo and open a riposte |
-| I | Heal | Recover up to 30 HP |
+| I | Heal | Two attempts per round. Recover up to 30 HP after an 800 ms windup. Taking a hit during the windup spends the attempt. |
 | O | Counter | Reflect a hit after unlocking the stance |
 | Esc | Pause / resume | Freeze the current duel |
 

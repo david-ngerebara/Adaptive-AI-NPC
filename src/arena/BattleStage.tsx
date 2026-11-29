@@ -39,6 +39,8 @@ function Fighter({ unit, state, outfit }: { unit: EntityState; state: GameState;
   const attack = active && ['LIGHT', 'HEAVY', 'DELAYED', 'FEINT'].includes(unit.currentAction ?? '');
   const key = cpu ? 'echo' : 'challenger';
   const phase = active && !attack ? unit.currentAction : unit.status;
+  const interrupted = unit.status === 'RECOVERY' && !unit.hitProcessed &&
+    (unit.currentAction === 'HEAL' || unit.currentAction === 'HEAVY');
   return (
     <div className={'fighter ' + key} data-phase={phase} data-attack={attack}>
       <div className="body-sprite">
@@ -68,7 +70,7 @@ function Fighter({ unit, state, outfit }: { unit: EntityState; state: GameState;
         <span className="move-call">
           {unit.status === 'STUNNED'
             ? 'Stunned'
-            : unit.currentAction && ACTIONS[unit.currentAction].name}
+            : interrupted ? 'Interrupted' : unit.currentAction && ACTIONS[unit.currentAction].name}
         </span>
       )}
     </div>

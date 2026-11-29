@@ -47,6 +47,8 @@ test('model plan travels from the Responses endpoint into the combat simulation'
   const game = cleanGame();
   game.status = 'PLAYING';
   game.history.push('PARRY', 'LIGHT');
+  game.player.healsLeft = 1;
+  game.player.heavyCooldown = 1800;
   const result = await send(request(snapshot(game)), env, async (url, opts) => {
     const body = JSON.parse(opts.body);
     assert.equal(url, 'https://api.openai.com/v1/responses');
@@ -54,6 +56,8 @@ test('model plan travels from the Responses endpoint into the combat simulation'
     assert.equal(body.text.format.strict, true);
     assert.equal(body.store, false);
     assert.deepEqual(JSON.parse(body.input).recent, ['PARRY', 'LIGHT']);
+    assert.equal(JSON.parse(body.input).healsLeft, 1);
+    assert.equal(JSON.parse(body.input).heavyReadyInMs, 1800);
     return response(plan);
   });
   assert.equal(result.statusCode, 200);
@@ -89,6 +93,8 @@ test('only valid game observations enter the model input', async () => {
   for (const change of [
     { recent: ['arbitrary text'] },
     { stamina: -2 },
+    { healsLeft: 3 },
+    { heavyReadyInMs: 3401 },
     { difficulty: 'not-a-level' },
     { queued: Array(6).fill('WAIT') },
   ]) {
@@ -97,6 +103,14 @@ test('only valid game observations enter the model input', async () => {
   const req = request();
   req.headers.origin = 'https://elsewhere.test';
   assert.equal((await send(req, env)).statusCode, 403);
+});
+
+test('an already-open older client can still request a plan', async () => {
+  const old = snapshot(cleanGame());
+  delete old.healsLeft;
+  delete old.heavyReadyInMs;
+  const result = await send(request(old), env, () => response(plan));
+  assert.equal(result.statusCode, 200);
 });
 
 test('refusals, unusable plans and provider failures return recoverable game errors', async () => {

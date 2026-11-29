@@ -15,9 +15,7 @@ export const PARRY_BLOCK_DAMAGE_REDUCTION = 0.6;
 export const COUNTER_DAMAGE = 25;
 
 // --- Player stamina economy ---
-// Every player action (except Heal, whose long windup is already its cost) spends
-// stamina up front. Spamming drains faster than it regenerates, so mashing one
-// button stops being free even before the AI's pattern-lock punishes it.
+// Healing spends a round charge. Other player actions spend stamina up front.
 export const STAMINA_MAX = 100;
 
 export const STAMINA_COSTS: Partial<Record<ActionType, number>> = {
@@ -36,6 +34,8 @@ export const STAMINA_REGEN_DELAY_MS = 500; // no regen for this long after any s
 // stamina alone doesn't let you alternate between them indefinitely.
 export const PARRY_COOLDOWN_MS = 1400;
 export const COUNTER_COOLDOWN_MS = 1600;
+export const HEAVY_COOLDOWN_MS = 3400;
+export const HEALS_PER_ROUND = 2;
 
 // --- Hit feedback tuning ("juice") ---
 // Hit-stop: brief full-sim freeze on impact so hits register as weight, not
@@ -99,6 +99,8 @@ export const INITIAL_STATE: GameState = {
     staminaRegenDelay: 0,
     parryCooldown: 0,
     counterCooldown: 0,
+    heavyCooldown: 0,
+    healsLeft: HEALS_PER_ROUND,
     riposteMs: 0,
     riposteQueued: false,
   },
