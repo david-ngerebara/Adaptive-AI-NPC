@@ -213,7 +213,7 @@
   position: absolute;
   bottom: 9%;
   left: 28%;
-  height: 51%;
+  height: 55%;
   width: 32%;
   transform: translateX(-50%);
   --forward: 1;
@@ -235,6 +235,7 @@
   filter: blur(3px);
 }
 .body-sprite {
+  container-type: size;
   position: absolute;
   inset: 0;
   display: flex;
@@ -245,21 +246,21 @@
     transform 115ms ease,
     filter 100ms;
 }
-.body-sprite img {
-  height: 100%;
-  width: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  user-select: none;
-  filter: drop-shadow(0 2px 1px #151020);
+.fighter-art {
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  background: url('/art/challenger-stickman.webp') 0 100% / 300% 100% no-repeat;
+  filter: drop-shadow(0 0 1px #8cedff) drop-shadow(0 2px 2px #09132a);
 }
-.challenger .body-sprite img {
-  filter: sepia(0.95) saturate(4.2) hue-rotate(151deg) drop-shadow(0 1px 2px #061535)
-    drop-shadow(0 0 3px #23c9ff9e);
+.echo .fighter-art {
+  background-image: url('/art/echo-stickman.webp');
+  filter: drop-shadow(0 0 1px #ffb4e5) drop-shadow(0 2px 2px #220c29);
 }
-.echo .body-sprite img,
-.portrait img {
-  filter: hue-rotate(34deg) saturate(1.15) drop-shadow(0 0 3px #ff408b85);
+.fighter[data-phase='ACTIVE'][data-attack='true'] .fighter-art {
+  background-position-x: 50%;
+}
+.fighter[data-phase='DODGE'] .fighter-art {
+  background-position-x: 100%;
 }
 .fighter-tag {
   position: absolute;
@@ -299,8 +300,10 @@
   transform: translateX(calc(var(--forward) * 22cqw)) scale(1.09, 0.96);
 }
 .fighter[data-phase='DODGE'] .body-sprite {
-  transform: translateX(calc(var(--forward) * -6cqw)) scale(1.05, 0.76);
-  opacity: 0.67;
+  transform: translateX(calc(var(--forward) * -6cqw));
+}
+.fighter[data-phase='DODGE'] .fighter-tag {
+  top: 10%;
 }
 .fighter[data-phase='PARRY'] .body-sprite,
 .fighter[data-phase='COUNTER'] .body-sprite {
@@ -823,7 +826,7 @@ kbd {
     height: 6px;
   }
   .fighter {
-    height: 48%;
+    height: 53%;
     bottom: 9%;
     width: 34%;
   }

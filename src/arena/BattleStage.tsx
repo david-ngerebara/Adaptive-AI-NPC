@@ -33,17 +33,20 @@ function Fighter({ unit, state }: { unit: EntityState; state: GameState }) {
   const cpu = unit.id === 'AI';
   const active = unit.status === 'ACTIVE' || unit.status === 'WINDUP';
   const attack = active && ['LIGHT', 'HEAVY', 'DELAYED', 'FEINT'].includes(unit.currentAction ?? '');
-  const pose = attack && unit.status === 'ACTIVE' ? 'strike' : 'guard';
   const key = cpu ? 'echo' : 'challenger';
   const phase = active && !attack ? unit.currentAction : unit.status;
   return (
     <div className={'fighter ' + key} data-phase={phase} data-attack={attack}>
       <div className="body-sprite">
         <span className="fighter-tag">{cpu ? 'CPU' : 'P1'}</span>
-        <img
-          src={'/art/' + key + '-' + pose + '.webp'}
-          alt={cpu ? 'Magenta armored Echo android' : 'Cyan-scarfed challenger'}
-          draggable="false"
+        <span
+          className="fighter-art"
+          role="img"
+          aria-label={
+            cpu
+              ? 'Echo, a stick fighter with a violet ponytail and pink bomber jacket'
+              : 'Challenger, a stick fighter with spiky blue hair and a cyan varsity vest'
+          }
         />
         {state.damageNumbers
           .filter((d) => d.side === unit.id)
