@@ -18,7 +18,7 @@ export function CommandDeck({
       <div className="panel-heading">
         <div>
           <Gamepad2 />
-          <h2>Command deck</h2>
+          <h2>Moves</h2>
         </div>
         <div className="deck-tools">
           <span className="deck-hint">
@@ -59,7 +59,10 @@ export function CommandDeck({
                 {locked ? <LockKeyhole /> : <Icon />}
                 <kbd>{key}</kbd>
               </div>
-              <strong>{title}</strong>
+              <strong>
+                {title.replace(' strike', '')}
+                <span className="strike-suffix">{title.endsWith(' strike') ? ' strike' : ''}</span>
+              </strong>
               <small>
                 {locked
                   ? '3-win unlock'

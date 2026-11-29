@@ -30,6 +30,7 @@ export function snapshot(state: GameState) {
     player: fighter(state.player),
     echo: fighter(state.ai),
     tier: state.ai.difficulty.tier,
+    difficulty: state.level,
     stamina: Math.floor(state.player.stamina),
     recent: [...state.history],
     queued: [...state.ai.queue],

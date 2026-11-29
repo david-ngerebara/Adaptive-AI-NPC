@@ -85,6 +85,7 @@ export const ACTIONS: Record<ActionType, ActionDef> = {
 export const INITIAL_STATE: GameState = {
   status: 'MENU',
   practice: false,
+  level: 'normal',
   player: {
     id: 'PLAYER',
     hp: 100,

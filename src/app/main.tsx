@@ -9,6 +9,7 @@ import '@fontsource/barlow-condensed/latin-800.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
 import './shell.css';
 import '../arena/arena.css';
+import './pages.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

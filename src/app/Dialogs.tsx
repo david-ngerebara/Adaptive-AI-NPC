@@ -1,11 +1,23 @@
 import { useEffect, useRef } from 'react';
-import { ArrowRight, BookOpen, Cpu, LockKeyhole, Sparkles, Trophy, X } from 'lucide-react';
+import { Activity, ArrowRight, BookOpen, Cpu, Sparkles, X } from 'lucide-react';
+import { Intel, CombatLog } from '../arena/Intel';
+import { getPerkDef } from '../combat/perks';
 import { commands } from '../arena/commands';
 import type { Duel } from '../combat/useDuel';
 
-export type Sheet = 'guide' | 'records' | 'setup' | 'perks';
+export type Sheet = 'guide' | 'intel' | 'setup' | 'perks';
 
-export function Dialogs({ sheet, close, duel }: { sheet: Sheet; close: () => void; duel: Duel }) {
+export function Dialogs({
+  sheet,
+  close,
+  duel,
+  setup,
+}: {
+  sheet: Sheet;
+  close: () => void;
+  duel: Duel;
+  setup: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
@@ -14,12 +26,12 @@ export function Dialogs({ sheet, close, duel }: { sheet: Sheet; close: () => voi
   }, []);
   const title = {
     guide: 'Field guide',
-    records: 'Fight record',
+    intel: 'Fight details',
     setup: 'Model setup',
     perks: 'Choose a perk',
   }[sheet];
-  const Icon = { guide: BookOpen, records: Trophy, setup: Cpu, perks: Sparkles }[sheet];
-  const { meta } = duel;
+  const Icon = { guide: BookOpen, intel: Activity, setup: Cpu, perks: Sparkles }[sheet];
+
   return (
     <dialog
       ref={ref}
@@ -64,33 +76,14 @@ export function Dialogs({ sheet, close, duel }: { sheet: Sheet; close: () => voi
             </p>
           </>
         )}
-        {sheet === 'records' && (
-          <>
-            <p>Model duels recorded on this device.</p>
-            <div className="record-grid">
-              {[
-                ['Best streak', meta.bestStreak],
-                ['Wins', meta.wins],
-                ['Losses', meta.losses],
-              ].map(([label, val]) => (
-                <div key={label}>
-                  <b>{val}</b>
-                  <small>{label}</small>
-                </div>
-              ))}
-            </div>
-            <div className="unlock">
-              <LockKeyhole />
-              <div>
-                <strong>Counter stance</strong>
-                <p>
-                  {meta.unlockedCounter
-                    ? 'Permanently unlocked.'
-                    : 'Win three model duels in a row to unlock.'}
-                </p>
-              </div>
-            </div>
-          </>
+        {sheet === 'intel' && (
+          <div className="fight-details">
+            <Intel duel={duel} setup={setup} />
+            <CombatLog duel={duel} />
+            {duel.game.perks.length > 0 && (
+              <p>Run perks · {duel.game.perks.map((p) => getPerkDef(p).name).join(' · ')}</p>
+            )}
+          </div>
         )}
         {sheet === 'setup' && (
           <>

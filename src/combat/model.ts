@@ -1,3 +1,4 @@
+import type { Difficulty } from './difficulty.ts';
 import type { OpponentMove } from './opponent.ts';
 
 export type ActionType = 
@@ -116,6 +117,7 @@ export interface GameState {
     riposteQueued: boolean;    // true while the in-flight attack is the empowered riposte
   };
   practice: boolean;
+  level: Difficulty;
   ai: EntityState & {
     mode: AIMode;
     intent: string;
@@ -144,6 +146,7 @@ export interface GameState {
 
 // Persistent progression data, saved across sessions in localStorage.
 export interface ProgressionMeta {
+  points: number;
   bestStreak: number;
   unlockedCounter: boolean;
   wins: number;

@@ -1,18 +1,43 @@
-import { useEffect, useState } from 'react';
-import { BookOpen, Crosshair, Flame, Gamepad2, Trophy } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Activity, ArrowLeft, BookOpen, LayoutGrid } from 'lucide-react';
 import { BattleStage } from '../arena/BattleStage';
 import { CommandDeck } from '../arena/CommandDeck';
-import { CombatLog, Intel } from '../arena/Intel';
 import { commands } from '../arena/commands';
-import { getPerkDef } from '../combat/perks';
 import { useDuel } from '../combat/useDuel';
 import { Dialogs, type Sheet } from './Dialogs';
+import { FightRecord } from './FightRecord';
+import { Home } from './Home';
+import { Menu, DifficultyPage } from './Menu';
+import { Wardrobe } from './Wardrobe';
+import { loadPreferences, savePreferences, type Preferences } from './preferences';
 import { useArcadeAudio } from './useArcadeAudio';
 
+const pages = {
+  home: 'Home',
+  guide: 'How to play',
+  menu: 'Game menu',
+  arena: 'Arena',
+  wardrobe: 'Dress up',
+  difficulty: 'AI difficulty',
+  record: 'Fight record',
+};
+type Page = keyof typeof pages;
+function currentPage(): Page {
+  const slug = location.hash.slice(1).replace(/^\/?/, '');
+  return Object.hasOwn(pages, slug) ? (slug as Page) : 'home';
+}
+
 export default function App() {
-  const duel = useDuel();
+  const [prefs, setPrefs] = useState(loadPreferences);
+  const update = (next: Preferences) => {
+    setPrefs(next);
+    savePreferences(next);
+  };
+  const duel = useDuel(prefs.difficulty);
   const { enabled: soundEnabled, click, toggle: toggleSound } = useArcadeAudio();
+  const [page, setPage] = useState(currentPage);
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  const main = useRef<HTMLElement>(null);
   const { game, pause, resume, act } = duel;
   const state = game.status;
 
@@ -20,9 +45,26 @@ export default function App() {
     pause();
     setSheet(next);
   }
-
   useEffect(() => {
-    if (sheet) return;
+    function navigate() {
+      const next = currentPage();
+      if (next !== 'arena') pause();
+      setSheet(null);
+      setPage(next);
+      window.scrollTo(0, 0);
+      main.current?.focus({ preventScroll: true });
+    }
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, [pause]);
+  useEffect(() => {
+    if (page === 'guide') document.getElementById('how-title')?.scrollIntoView({ block: 'start' });
+  }, [page]);
+  useEffect(() => {
+    document.title = page === 'home' ? 'Adaptive AI NPC' : pages[page] + ' · Adaptive AI NPC';
+  }, [page]);
+  useEffect(() => {
+    if (sheet || page !== 'arena') return;
     function onKey(e: KeyboardEvent) {
       if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
       if (e.key === 'Escape') {
@@ -39,98 +81,111 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [state, pause, resume, act, sheet, click]);
-
-  const fighting = ['PLAYING', 'CONNECTING', 'PAUSED', 'LINK_LOST'].includes(state);
+  }, [page, state, pause, resume, act, sheet, click]);
+  const active = state === 'PLAYING' || state === 'CONNECTING';
+  const returnToMenu = () => {
+    duel.leave();
+    location.hash = '/menu';
+  };
   return (
     <div
-      className={'app' + (fighting ? ' fighting' : '')}
-      onClickCapture={(event) => {
+      className={'app page-' + page + (page === 'arena' && active ? ' fighting' : '')}
+      onClickCapture={(e) => {
         if (
-          event.target instanceof Element &&
-          event.target.closest('button:enabled:not([data-sound-toggle])')
+          e.target instanceof Element &&
+          e.target.closest(
+            'button:enabled:not([data-sound-toggle]), a[href], label:has(input[type="radio"])',
+          )
         )
           click();
       }}
     >
       <header className="site-header">
         <div className="shell header-inner">
-          <div className="brand">
-            <img src="/icons/arena-96.png" alt="" width="48" height="48" />
+          <a className="brand" href="#/" aria-label="Adaptive AI NPC home">
+            <img src="/icons/arena-96.png" alt="" width="40" height="40" />
             <span>
               ADAPTIVE <span>AI NPC</span>
             </span>
-          </div>
+          </a>
           <nav aria-label="Main navigation">
-            <button
-              className={!sheet ? 'selected' : ''}
-              aria-current={!sheet ? 'page' : undefined}
-              onClick={() => setSheet(null)}
-            >
-              <Gamepad2 />
-              Arena
-            </button>
-            <button className={sheet === 'guide' ? 'selected' : ''} onClick={() => openSheet('guide')}>
-              <BookOpen />
-              Field guide
-            </button>
-            <button
-              className={sheet === 'records' ? 'selected' : ''}
-              onClick={() => openSheet('records')}
-            >
-              <Trophy />
-              Records
-            </button>
+            {page === 'home' || page === 'guide' ? (
+              <a href="#/menu">
+                <LayoutGrid /> Menu
+              </a>
+            ) : page === 'menu' ? (
+              <a href="#/guide">
+                <BookOpen /> How to play
+              </a>
+            ) : (
+              <a href="#/menu">
+                <ArrowLeft /> Game menu
+              </a>
+            )}
           </nav>
-          <span className="system">
-            <i /> System online
-          </span>
         </div>
       </header>
-      <main className="shell main-shell">
-        <div className="mast">
-          <div>
-            <div className="eyebrow">
-              <i /> ADAPTIVE AI NPC
-            </div>
-            <h1>
-              Combat <em>Arena</em>
-              <span>.</span>
-            </h1>
-            <p>Challenge an OpenAI fighter in a real-time rooftop duel.</p>
-          </div>
-          <div className="scoreboard">
-            <div>
-              <Flame />
-              <strong>{String(duel.streak).padStart(2, '0')}</strong>
-              <small>Win streak</small>
-            </div>
-            <div>
-              <Trophy />
-              <strong>{String(duel.meta.bestStreak).padStart(2, '0')}</strong>
-              <small>Personal best</small>
-            </div>
-          </div>
-        </div>
-        <div className="layout">
-          <BattleStage duel={duel} onPerks={() => openSheet('perks')} />
-          <Intel duel={duel} setup={() => openSheet('setup')} />
-          <CommandDeck duel={duel} soundEnabled={soundEnabled} toggleSound={toggleSound} />
-          <CombatLog duel={duel} />
-        </div>
-        {game.perks.length > 0 && (
-          <p className="active-perks">
-            Run perks <b>{game.perks.map((p) => getPerkDef(p).name).join(' · ')}</b>
-          </p>
+      <main className="shell main-shell" ref={main} tabIndex={-1}>
+        {(page === 'home' || page === 'guide') && <Home guide={() => openSheet('guide')} />}
+        {page === 'menu' && (
+          <Menu
+            duel={duel}
+            prefs={prefs}
+            play={(practice) => {
+              location.hash = '/arena';
+              duel.start(practice);
+            }}
+            setup={() => openSheet('setup')}
+          />
         )}
-        <footer>
-          <span>
-            <Crosshair size={13} /> Adaptive AI NPC
-          </span>
-          <span>Made by IceColdPlayz</span>
-        </footer>
+        {page === 'wardrobe' && (
+          <Wardrobe outfit={prefs.outfit} equip={(outfit) => update({ ...prefs, outfit })} />
+        )}
+        {page === 'difficulty' && (
+          <DifficultyPage
+            value={prefs.difficulty}
+            change={(difficulty) => update({ ...prefs, difficulty })}
+            inRun={state !== 'MENU'}
+          />
+        )}
+        {page === 'record' && <FightRecord meta={duel.meta} outfit={prefs.outfit} />}
+        {page === 'arena' && (
+          <div className="arena-room">
+            <h1 className="sr-only">Combat arena</h1>
+            <BattleStage
+              duel={duel}
+              outfit={prefs.outfit}
+              onPerks={() => openSheet('perks')}
+              exit={returnToMenu}
+            />
+            {active && <CommandDeck duel={duel} soundEnabled={soundEnabled} toggleSound={toggleSound} />}
+            <div className="arena-extras">
+              <button className="text-link" onClick={() => openSheet('intel')}>
+                <Activity /> Fight details
+              </button>
+              {state.startsWith('GAME_OVER') && !game.practice && (
+                <a className="text-link" href="#/record">
+                  Fight record
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+        {(page === 'home' || page === 'guide') && (
+          <footer>
+            <span>Adaptive AI NPC</span>
+            <span>Made by IceColdPlayz</span>
+          </footer>
+        )}
       </main>
-      {sheet && <Dialogs sheet={sheet} duel={duel} close={() => setSheet(null)} />}
+      {sheet && (
+        <Dialogs
+          sheet={sheet}
+          duel={duel}
+          close={() => setSheet(null)}
+          setup={() => setSheet('setup')}
+        />
+      )}
     </div>
   );
 }

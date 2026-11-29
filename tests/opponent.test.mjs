@@ -89,6 +89,7 @@ test('only valid game observations enter the model input', async () => {
   for (const change of [
     { recent: ['arbitrary text'] },
     { stamina: -2 },
+    { difficulty: 'not-a-level' },
     { queued: Array(6).fill('WAIT') },
   ]) {
     assert.equal((await send(request({ ...snapshot(cleanGame()), ...change }), env)).statusCode, 400);
@@ -137,7 +138,7 @@ test('existing saves retain best streak and the permanent counter unlock', () =>
     value: { getItem: () => '{"bestStreak":4,"unlockedCounter":true}' },
   });
   try {
-    assert.deepEqual(loadMeta(), { bestStreak: 4, unlockedCounter: true, wins: 0, losses: 0 });
+    assert.deepEqual(loadMeta(), { bestStreak: 4, unlockedCounter: true, wins: 0, losses: 0, points: 0 });
   } finally {
     if (prior) Object.defineProperty(globalThis, 'localStorage', prior);
     else delete globalThis.localStorage;

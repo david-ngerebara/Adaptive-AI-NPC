@@ -941,17 +941,11 @@ kbd {
   }
 }
 @media (max-height: 550px) and (orientation: landscape) and (max-width: 950px) {
-  .fighting .site-header,
-  .fighting .mast {
+  .fighting .site-header {
     display: none;
   }
   .fighting .main-shell {
     padding: 6px 10px 16px;
-  }
-  .fighting .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(200px, 1fr);
-    grid-template-areas: 'battle deck' 'intel logs';
   }
   .fighting .deck {
     position: static;

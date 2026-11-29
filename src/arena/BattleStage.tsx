@@ -1,4 +1,8 @@
 import { ChevronRight, Crosshair, LoaderCircle, MapPin, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { FighterArt } from '../wardrobe/FighterArt';
+import type { Outfit } from '../wardrobe/catalog';
+import { pointsForRound } from '../combat/progression';
+import { levels } from '../combat/difficulty';
 import { ACTIONS } from '../combat/balance';
 import type { EntityState, GameState } from '../combat/model';
 import type { Duel } from '../combat/useDuel';
@@ -29,7 +33,7 @@ function Vitals({ unit }: { unit: EntityState }) {
   );
 }
 
-function Fighter({ unit, state }: { unit: EntityState; state: GameState }) {
+function Fighter({ unit, state, outfit }: { unit: EntityState; state: GameState; outfit?: Outfit }) {
   const cpu = unit.id === 'AI';
   const active = unit.status === 'ACTIVE' || unit.status === 'WINDUP';
   const attack = active && ['LIGHT', 'HEAVY', 'DELAYED', 'FEINT'].includes(unit.currentAction ?? '');
@@ -39,15 +43,18 @@ function Fighter({ unit, state }: { unit: EntityState; state: GameState }) {
     <div className={'fighter ' + key} data-phase={phase} data-attack={attack}>
       <div className="body-sprite">
         <span className="fighter-tag">{cpu ? 'CPU' : 'P1'}</span>
-        <span
-          className="fighter-art"
-          role="img"
-          aria-label={
-            cpu
-              ? 'Echo, a stick fighter with a violet ponytail and pink bomber jacket'
-              : 'Challenger, a stick fighter with spiky blue hair and a cyan track jacket'
-          }
-        />
+        {outfit ? (
+          <FighterArt
+            outfit={outfit}
+            pose={phase === 'DODGE' ? 'dodge' : phase === 'ACTIVE' && attack ? 'strike' : 'guard'}
+          />
+        ) : (
+          <span
+            className="fighter-art"
+            role="img"
+            aria-label="Echo, a stick fighter with a violet ponytail and pink bomber jacket"
+          />
+        )}
         {state.damageNumbers
           .filter((d) => d.side === unit.id)
           .map((d) => (
@@ -87,13 +94,13 @@ function roundView(duel: Duel, onPerks: () => void) {
     case 'PLAYING':
       return {
         label: game.practice ? 'Practice' : 'Live duel',
-        title: game.practice ? 'Practice in progress' : 'Duel in progress',
+        title: game.practice ? 'Practice' : levels[game.level].name + ' duel',
         description:
           game.player.riposteMs > 0
             ? 'Riposte ready! Follow with a strike.'
             : game.practice
               ? 'Scripted sparring · Unranked'
-              : 'OpenAI controls Echo’s next move.',
+              : 'Round ' + game.round + ' · ' + duel.streak + ' win streak',
         button: 'Pause',
         action: duel.pause,
         icon: Pause,
@@ -103,7 +110,7 @@ function roundView(duel: Duel, onPerks: () => void) {
         label: 'Paused',
         title: 'Duel paused',
         description: 'Resume when you’re ready.',
-        overlay: 'Paused',
+
         button: 'Resume',
         action: duel.resume,
         icon: Play,
@@ -120,7 +127,7 @@ function roundView(duel: Duel, onPerks: () => void) {
         label: 'Link offline',
         title: 'Model disconnected',
         description: duel.error,
-        overlay: 'Link offline',
+
         button: 'Retry link',
         action: duel.resume,
         icon: RotateCcw,
@@ -129,7 +136,7 @@ function roundView(duel: Duel, onPerks: () => void) {
       if (!game.practice)
         return {
           label: 'Finished',
-          title: 'Victory',
+          title: '+' + pointsForRound(game) + ' arena points',
           overlay: 'You win',
           description: duel.unlockedNow
             ? 'Counter stance unlocked permanently.'
@@ -140,7 +147,7 @@ function roundView(duel: Duel, onPerks: () => void) {
         };
       return {
         label: 'Finished',
-        title: 'Victory',
+        title: 'Practice complete',
         overlay: 'You win',
         description: 'Practice complete. Ready for another round?',
         button: 'Rematch',
@@ -150,7 +157,7 @@ function roundView(duel: Duel, onPerks: () => void) {
     case 'GAME_OVER_LOSE':
       return {
         label: 'Finished',
-        title: 'Defeat',
+        title: game.practice ? 'Practice complete' : 'Run complete',
         overlay: 'Echo wins',
         description: game.practice
           ? 'Practice complete. Ready for another round?'
@@ -162,14 +169,24 @@ function roundView(duel: Duel, onPerks: () => void) {
   }
 }
 
-export function BattleStage({ duel, onPerks }: { duel: Duel; onPerks: () => void }) {
+export function BattleStage({
+  duel,
+  onPerks,
+  outfit,
+  exit,
+}: {
+  duel: Duel;
+  onPerks: () => void;
+  outfit: Outfit;
+  exit: () => void;
+}) {
   const { game, link, start } = duel;
   const menu = game.status === 'MENU';
   const live = game.status === 'PLAYING';
   const view = roundView(duel, onPerks);
   const Icon = view.icon;
   return (
-    <section className="panel battle" aria-label="Combat arena">
+    <section className="panel battle" data-live={live} aria-label="Combat arena">
       <div className="stage-cap">
         <div>
           <span className="stage-code">
@@ -177,7 +194,16 @@ export function BattleStage({ duel, onPerks }: { duel: Duel; onPerks: () => void
           </span>
           <strong>Nightfall Rooftop</strong>
         </div>
-        <span className={'status-dot ' + (live ? 'live' : '')}>{view.label}</span>
+        <div className="stage-tools">
+          <span className={'status-dot ' + (live ? 'live' : '')}>
+            {live && !game.practice ? levels[game.level].name : view.label}
+          </span>
+          {live && (
+            <button className="stage-pause icon-button" aria-label="Pause fight" onClick={duel.pause}>
+              <Pause size={16} />
+            </button>
+          )}
+        </div>
       </div>
       <div
         className={'scene' + (game.status === 'PAUSED' ? ' frozen' : '')}
@@ -197,7 +223,7 @@ export function BattleStage({ duel, onPerks }: { duel: Duel; onPerks: () => void
             VS
           </div>
         )}
-        <Fighter unit={game.player} state={game} />
+        <Fighter unit={game.player} state={game} outfit={outfit} />
         <Fighter unit={game.ai} state={game} />
         {view.overlay && (
           <div className="scene-message">
@@ -205,6 +231,7 @@ export function BattleStage({ duel, onPerks }: { duel: Duel; onPerks: () => void
             <b>{view.overlay}</b>
           </div>
         )}
+        {live && game.player.riposteMs > 0 && <span className="riposte-call">Riposte ready</span>}
         {live && game.combo.count >= 2 && (
           <div className="combo">
             {game.combo.side === 'PLAYER' ? 'P1' : 'CPU'} · {game.combo.count} hit combo
@@ -220,11 +247,11 @@ export function BattleStage({ duel, onPerks }: { duel: Duel; onPerks: () => void
           </div>
         </div>
         <div className="battle-actions">
-          {view.overlay && (
+          {!live && !menu && (
             <button
               className="icon-button"
-              onClick={duel.leave}
-              title="End run and return to arena"
+              onClick={exit}
+              title="End run and return to game menu"
               aria-label="End run"
             >
               <X size={17} />

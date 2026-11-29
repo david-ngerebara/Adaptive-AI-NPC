@@ -22,7 +22,11 @@ A status check at `GET /api/opponent` reports whether a key is configured. The f
 
 ## Play
 
-Start a duel or choose Practice for a fixed sparring drill. Tap a move or use the keyboard.
+The landing page explains how to play. Enter the game menu to start an OpenAI duel, try an offline practice drill, dress your fighter, set AI difficulty, or share a fight record. The wardrobe includes 20 outfits with independently selectable hair, tops, pants, and shoes. Your equipped pieces follow the fighter into every combat pose.
+
+Casual, Contender, and Expert change Echo’s tactics, reaction time, and damage. The selected difficulty applies when a new run begins. A model duel win earns 100, 150, or 225 points respectively, plus one point per remaining HP. Earlier recorded wins receive 100 points each. The fight record also shows win rate and best streak. Records and outfits are saved in the current browser.
+
+Tap a move or use the keyboard.
 
 | Key | Move | Effect |
 | --- | --- | --- |
@@ -34,7 +38,7 @@ Start a duel or choose Practice for a fixed sparring drill. Tap a move or use th
 | O | Counter | Reflect a hit after unlocking the stance |
 | Esc | Pause / resume | Freeze the current duel |
 
-Each model duel win offers a run perk while upgrades remain. Three consecutive wins permanently unlock Counter. Best streak and Counter unlocks carry forward from existing saves on the same origin. Win and loss totals begin with this version. Practice rounds do not affect records.
+Each model duel win offers a run perk while upgrades remain. Three consecutive wins permanently unlock Counter. Best streak and Counter unlocks carry forward from existing saves on the same origin. Practice rounds do not affect records.
 
 ## How Echo fights
 
@@ -46,7 +50,8 @@ The server sends health, stamina, current actions, threat tier, recent player in
 | --- | --- |
 | `src/combat/` | Combat timing, model-move execution, player actions, perks and local progression |
 | `src/arena/` | Fighters, HUD, move deck, intel and touch layouts |
-| `src/app/` | React entry point, navigation, field guide and records |
+| `src/app/` | Landing page, menu, wardrobe controls, records and navigation |
+| `src/wardrobe/` | Outfit catalog, articulated character drawing and combat poses |
 | `server/` | Snapshot validation and the server-side OpenAI request |
 | `api/` | Vercel function entry point |
 | `public/art/` | Optimized rooftop and fighter artwork |

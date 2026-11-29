@@ -1,0 +1,1010 @@
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
+}
+.main-shell:focus {
+  outline: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app {
+  min-height: 100svh;
+}
+.shell {
+  max-width: 1300px;
+}
+.header-inner {
+  justify-content: space-between;
+}
+.header-inner nav a,
+.text-link,
+.ticket-link,
+.model-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  color: #d5d6ea;
+  font:
+    600 15px 'Barlow',
+    sans-serif;
+}
+.header-inner nav a:hover,
+.text-link:hover,
+.ticket-link:hover {
+  color: var(--cyan);
+}
+.header-inner nav a svg,
+.text-link svg,
+.ticket-link svg {
+  width: 16px;
+  height: 16px;
+}
+.text-link,
+.ticket-link,
+.model-help {
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+}
+a.primary {
+  transition:
+    transform 0.13s,
+    filter 0.13s;
+  min-height: 46px;
+}
+a.primary:active {
+  transform: translateY(3px);
+}
+.primary:disabled {
+  filter: saturate(0.28);
+  opacity: 0.77;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cyan);
+  font: 500 11px/1.25 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.kicker span {
+  width: 24px;
+  height: 2px;
+  background: currentColor;
+}
+.kicker svg,
+.equipment-note svg {
+  width: 16px;
+  height: 16px;
+}
+.title-screen,
+.fight-ticket,
+.player-card,
+.dressing-room {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #474365;
+  border-radius: 14px;
+  background: #101128;
+}
+.title-screen {
+  display: flex;
+  align-items: center;
+  min-height: clamp(370px, 38vw, 485px);
+  background: linear-gradient(110deg, #13142c, #131124);
+  box-shadow: 0 22px 58px #05061652;
+}
+.cover-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 32%;
+  background:
+    linear-gradient(0deg, #18122b33, transparent 40%),
+    url('/art/nightfall.webp') 55% center/cover;
+}
+.cover-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #13142c, transparent 43%);
+  z-index: 1;
+}
+.cover-player,
+.cover-rival {
+  position: absolute;
+  bottom: 8%;
+  width: 54%;
+  height: auto;
+  aspect-ratio: 1;
+  background: url('/art/fighters/challenger.webp') 0 0/300% 100% no-repeat;
+  filter: drop-shadow(0 12px 7px #0a091a8a) drop-shadow(0 0 2px #87eaff);
+}
+.cover-player {
+  left: 0;
+  bottom: 6%;
+}
+.cover-rival {
+  right: -3%;
+  background-image: url('/art/fighters/echo.webp');
+  filter: drop-shadow(0 12px 7px #0a091a8a) drop-shadow(0 0 2px #ff85c7);
+}
+.title-copy {
+  padding: clamp(28px, 4vw, 66px);
+  width: 49%;
+}
+.title-copy h1 {
+  margin: 16px 0 14px;
+  font-size: clamp(74px, 7vw, 106px);
+  line-height: 0.83;
+  letter-spacing: -0.045em;
+}
+.intro,
+.page-intro,
+.wardrobe-description {
+  color: #cecde1;
+  line-height: 1.5;
+  font-size: 17px;
+}
+.title-copy .intro {
+  max-width: 335px;
+}
+.title-copy .primary,
+.ticket-copy .primary,
+.compact-page > .primary {
+  margin-top: 22px;
+}
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.how-to {
+  padding-top: clamp(22px, 3vw, 42px);
+}
+.section-title h2,
+.wardrobe-tools h3,
+.record-unlock strong {
+  font: 700 30px/1.15 var(--display);
+}
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 3vw, 48px);
+  margin: 15px 0 22px;
+  border-top: 1px solid var(--edge);
+  padding-top: 22px;
+}
+.how-grid article {
+  display: grid;
+  column-gap: 12px;
+  row-gap: 4px;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+}
+.how-grid svg {
+  grid-row: span 2;
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
+  color: var(--cyan);
+}
+.how-grid article:nth-child(2) svg {
+  color: var(--purple);
+}
+.how-grid article:nth-child(3) svg {
+  color: var(--pink);
+}
+.how-grid h3,
+.menu-rows h2,
+.difficulty-list strong {
+  font: 700 24px/1.1 var(--display);
+}
+.how-grid p,
+.menu-rows p,
+.fine-print,
+.record-unlock p {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.page-title {
+  font-size: clamp(42px, 5vw, 68px);
+  margin: 0 0 22px;
+  line-height: 1;
+}
+.menu-page,
+.locker-page {
+  max-width: 990px;
+  margin: 10px auto;
+}
+.menu-layout,
+.locker-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 22px;
+  align-items: stretch;
+}
+.fight-ticket {
+  display: flex;
+  align-items: center;
+  min-height: 321px;
+  background:
+    linear-gradient(90deg, #101730 4%, #161a3ac9 52%, #2a284d33),
+    url('/art/nightfall.webp') 50% center/cover;
+}
+.menu-fighter,
+.card-art {
+  position: absolute;
+  inset: 7% -4% 4% auto;
+  width: 53%;
+  display: grid;
+  place-items: center;
+  z-index: -1;
+}
+.menu-fighter .fighter-art,
+.card-art .fighter-art,
+.dressing-room .fighter-art {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  height: auto;
+}
+.fighter-art.dressed {
+  background: none;
+}
+.ticket-copy {
+  width: 69%;
+  padding: clamp(20px, 2.6vw, 36px);
+  padding-right: 0;
+}
+.ticket-copy h2 {
+  font: 800 clamp(36px, 4.5vw, 60px)/0.96 var(--display);
+  letter-spacing: -0.025em;
+  margin: 14px 0 9px;
+  text-transform: uppercase;
+}
+.ticket-copy > p:not(.kicker) {
+  max-width: 220px;
+  color: #d0cfe1;
+}
+.ticket-link,
+.model-help {
+  display: flex;
+  width: max-content;
+  color: #e4d8ef;
+  font-size: 14px;
+}
+.model-help {
+  min-height: 26px;
+  color: var(--cyan);
+}
+.menu-rows {
+  display: grid;
+  gap: 10px;
+}
+.menu-rows > a {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border: 1px solid #3d3c59;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #1d1e37, #18162b);
+  padding: 16px 20px;
+  transition:
+    background 0.13s,
+    transform 0.13s,
+    border-color 0.13s;
+}
+.menu-rows > a:hover,
+.difficulty-list label:hover {
+  border-color: #817292;
+  background-color: #29223d;
+}
+.menu-rows > a:active {
+  transform: translateY(2px);
+}
+.menu-rows > a > svg {
+  margin-left: auto;
+  color: #aaa9c4;
+  width: 18px;
+}
+.row-icon {
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 41px;
+  border-radius: 10px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 23%, transparent);
+}
+.row-icon svg {
+  width: 21px;
+}
+.menu-rows p {
+  font-size: 14px;
+  margin-top: 4px;
+}
+.compact-page {
+  max-width: 610px;
+  margin: 12px auto;
+}
+.compact-page > .kicker {
+  margin-bottom: 12px;
+}
+.compact-page .page-title {
+  margin-bottom: 12px;
+}
+.difficulty-list {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  margin: 24px 0 12px;
+}
+.difficulty-list label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: #191a31;
+}
+.difficulty-list label:has(:checked) {
+  border-color: #66d5eb;
+  background: linear-gradient(115deg, #152c42, #192037);
+}
+.difficulty-list input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--cyan);
+  margin: 0;
+}
+.difficulty-list span {
+  display: grid;
+  gap: 5px;
+}
+.difficulty-list small {
+  font-size: 14px;
+  line-height: 1.35;
+  color: #c9c9dc;
+}
+.difficulty-list b {
+  margin-left: auto;
+  white-space: nowrap;
+  font: 500 10px var(--mono);
+  color: var(--cyan);
+}
+.fine-print {
+  font-size: 14px;
+  margin: 14px 0;
+}
+.locker-page > .section-title {
+  margin-bottom: 18px;
+}
+.locker-page .page-title {
+  margin: 0;
+}
+.equipment-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #b8f0ef;
+  font-size: 13px;
+}
+.dressing-room {
+  min-height: 350px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  background:
+    radial-gradient(ellipse at 50% 80%, #4f3f8177, transparent 65%),
+    repeating-linear-gradient(90deg, transparent 0 47px, #62618d16 48px),
+    linear-gradient(140deg, #13263f, #1c1731 70%, #341c42);
+}
+.dressing-room::before {
+  content: '';
+  position: absolute;
+  width: 65%;
+  aspect-ratio: 1;
+  border: 1px solid #b4a2ff29;
+  border-radius: 50%;
+  z-index: -1;
+}
+.dressing-room .fighter-art {
+  width: clamp(180px, 23vw, 285px);
+  filter: drop-shadow(0 0 2px #a2b8ff) drop-shadow(0 8px 13px #090a1d80);
+}
+.dressing-room h2 {
+  font: 700 30px/1 var(--display);
+}
+.platform {
+  position: absolute;
+  z-index: -1;
+  bottom: 17%;
+  width: 65%;
+  height: 8%;
+  border-radius: 50%;
+  border: 1px solid #9595e951;
+  box-shadow: 0 0 24px #995fff26;
+  background: linear-gradient(90deg, #47d6ff30, #be75ff3a);
+}
+.wardrobe-tools {
+  align-self: center;
+}
+.wardrobe-description {
+  font-size: 16px;
+}
+.closet-tabs {
+  display: flex;
+  margin: 16px 0 12px;
+  padding: 3px;
+  border-radius: 8px;
+  background: #13162c;
+  border: 1px solid var(--edge);
+}
+.closet-tabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 3px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: none;
+  color: #b7b6d1;
+  font-weight: 600;
+}
+.closet-tabs button[aria-pressed='true'] {
+  background: #372a50;
+  border-color: #80679d;
+  color: #f1ceff;
+}
+.selection-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 7px;
+}
+.selection-row button,
+.selection-row select {
+  height: 44px;
+  width: 100%;
+  border: 1px solid #585377;
+  border-radius: 6px;
+  color: var(--ink);
+  background: #202038;
+}
+.selection-row select {
+  padding: 0 10px;
+  font:
+    600 16px 'Barlow',
+    sans-serif;
+}
+.equipped-list {
+  margin: 22px 0;
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+}
+.equipped-list h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  font-size: 21px;
+}
+.equipped-list h3 svg {
+  width: 16px;
+  color: var(--purple);
+}
+.equipped-list > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.equipped-list strong {
+  font-weight: 600;
+  color: #e4dff0;
+}
+.player-card {
+  margin-top: 20px;
+  background:
+    linear-gradient(110deg, #162541 10%, #201e40bb 65%, #4b2057b5),
+    url('/art/nightfall.webp') center/cover;
+}
+.card-score {
+  padding: 30px 26px 26px;
+}
+.card-score strong {
+  display: block;
+  font: 800 clamp(55px, 9vw, 85px)/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.card-score > span {
+  color: #d0c8e2;
+  font: italic 700 19px var(--display);
+  text-transform: uppercase;
+}
+.card-art {
+  inset: 2% 0 auto auto;
+  height: 72%;
+  width: 42%;
+}
+.card-art .fighter-art {
+  max-width: 185px;
+}
+.card-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #0e1228e8;
+  border-top: 1px solid #534567;
+  padding: 15px 5px;
+}
+.card-stats > div {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+}
+.card-stats > div + div {
+  border-left: 1px solid #34364f;
+}
+.card-stats b {
+  font: 700 25px var(--display);
+}
+.card-stats small {
+  color: #c1c3d8;
+  font-size: 13px;
+}
+.record-page > .primary {
+  margin: 0;
+}
+.record-unlock {
+  margin-top: 28px;
+  padding-top: 17px;
+  border-top: 1px solid var(--edge);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.record-unlock svg {
+  color: var(--purple);
+  width: 19px;
+}
+.record-unlock strong {
+  font-size: 20px;
+}
+.share-fallback {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.share-fallback textarea {
+  font: inherit;
+  background: #181930;
+  color: var(--ink);
+  min-height: 80px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 10px;
+}
+.arena-room {
+  display: grid;
+  grid-template-areas: 'battle' 'deck' 'extras';
+  gap: 12px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.arena-extras {
+  grid-area: extras;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.arena-extras .text-link {
+  font-size: 14px;
+}
+.arena-room .scene {
+  height: clamp(275px, 35vw, 400px);
+}
+.fight-details {
+  display: grid;
+  gap: 10px;
+  padding-top: 15px;
+}
+.fight-details .intel,
+.fight-details .logs {
+  grid-area: auto;
+}
+.fight-details .decision p,
+.fight-details .log-empty {
+  margin: 6px 0;
+}
+@media (max-width: 720px) {
+  .title-screen {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cover-art {
+    position: relative;
+    inset: auto;
+    z-index: 0;
+    height: clamp(170px, 47vw, 240px);
+    background-position: center 65%;
+  }
+  .cover-art::before {
+    background: linear-gradient(0deg, #13142c, transparent 22%);
+  }
+  .cover-player,
+  .cover-rival {
+    width: auto;
+    height: 95%;
+    bottom: 1%;
+  }
+  .cover-player {
+    left: 8%;
+  }
+  .cover-rival {
+    right: 7%;
+  }
+  .title-copy {
+    padding: 10px 22px 25px;
+    width: auto;
+  }
+  .title-copy h1 {
+    font-size: clamp(50px, 10vw, 68px);
+    line-height: 0.95;
+    margin: 8px 0 10px;
+  }
+  .title-copy h1 br {
+    display: none;
+  }
+  .title-copy h1 em {
+    margin-left: 0.12em;
+  }
+  .title-copy .intro {
+    font-size: 16px;
+    max-width: 36em;
+  }
+  .title-copy .primary {
+    margin-top: 16px;
+  }
+  .how-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 6px;
+    padding-top: 16px;
+  }
+  .how-grid h3 {
+    font-size: 21px;
+  }
+  .how-grid p {
+    font-size: 15px;
+  }
+  .menu-page,
+  .compact-page,
+  .locker-page {
+    margin: 2px auto;
+  }
+  .page-title {
+    margin-bottom: 15px;
+  }
+  .menu-layout,
+  .locker-layout {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .fight-ticket {
+    min-height: 200px;
+  }
+  .ticket-copy {
+    padding: 20px;
+    width: 70%;
+  }
+  .ticket-copy h2 {
+    margin: 8px 0 6px;
+  }
+  .ticket-copy > p:not(.kicker) {
+    max-width: 172px;
+    font-size: 14px;
+  }
+  .ticket-copy .primary {
+    margin-top: 13px;
+  }
+  .menu-fighter {
+    height: 95%;
+    inset: auto -2% 0 auto;
+    max-width: 200px;
+  }
+  .menu-rows > a {
+    padding: 13px 15px;
+    gap: 12px;
+  }
+  .menu-rows h2 {
+    font-size: 22px;
+  }
+  .menu-rows p {
+    margin-top: 2px;
+  }
+  .dressing-room {
+    min-height: 0;
+    padding: 12px 0;
+    gap: 3px;
+  }
+  .dressing-room .fighter-art {
+    width: clamp(145px, 40vw, 210px);
+  }
+  .dressing-room h2 {
+    font-size: 23px;
+  }
+  .dressing-room::before {
+    width: min(45%, 175px);
+  }
+  .platform {
+    width: 49%;
+    bottom: 16%;
+  }
+  .locker-page > .section-title {
+    margin-bottom: 12px;
+  }
+  .wardrobe-description {
+    font-size: 15px;
+  }
+  .closet-tabs {
+    margin: 10px 0;
+  }
+  .equipped-list {
+    margin: 14px 0;
+  }
+  .equipped-list > div {
+    padding: 2px 0;
+  }
+  .difficulty-list {
+    margin-top: 16px;
+  }
+  .difficulty-list label {
+    padding: 14px 12px;
+    gap: 9px;
+  }
+  .difficulty-list b {
+    font-size: 9px;
+    white-space: normal;
+    width: 53px;
+    flex: none;
+    text-align: right;
+  }
+  .arena-room .scene {
+    height: clamp(195px, 59vw, 310px);
+  }
+  .fighting .deck {
+    position: static;
+    padding: 0;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    box-shadow: none;
+  }
+  .fighting .main-shell {
+    padding: 14px 16px max(16px, env(safe-area-inset-bottom));
+  }
+  .arena-room .command {
+    min-height: 58px;
+  }
+  .arena-room .battle-caption {
+    min-width: 0;
+  }
+  .arena-room .battle-bar {
+    flex-wrap: wrap;
+  }
+  .arena-room .battle-actions {
+    margin-left: auto;
+  }
+  .arena-room .fighter {
+    height: 60%;
+    width: 39%;
+  }
+  .arena-room .fighter-tag {
+    display: none;
+  }
+  .arena-room .battle-bar .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .fighting .deck .panel-heading {
+    min-height: 48px;
+  }
+}
+@media (min-width: 721px) {
+  .arena-room .command {
+    min-height: 76px;
+  }
+  .arena-room .commands {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) and (max-width: 950px) {
+  .fighting .arena-room {
+    grid-template-columns: minmax(0, 1.5fr) minmax(210px, 1fr);
+    grid-template-areas: 'battle deck' 'extras extras';
+    align-items: start;
+    gap: 8px;
+  }
+  .fighting .arena-room .scene {
+    height: clamp(145px, 56dvh, 230px);
+    min-height: 0;
+  }
+  .fighting .arena-room .commands {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fighting .arena-room .command {
+    min-height: 44px;
+  }
+  .fighting .arena-room .battle-bar {
+    min-height: 50px;
+    padding: 5px 9px;
+  }
+}
+@media (max-width: 360px) {
+  .title-copy {
+    padding-inline: 15px;
+  }
+  .main-shell,
+  .fighting .main-shell {
+    padding-inline: 10px;
+  }
+  .difficulty-list b {
+    width: 47px;
+  }
+  .ticket-copy {
+    padding: 15px;
+  }
+  .arena-room .battle-bar {
+    gap: 7px;
+  }
+  .page-title {
+    font-size: 39px;
+  }
+}
+
+#how-title {
+  scroll-margin-top: 18px;
+}
+.gallery-button {
+  font-size: 14px;
+  color: var(--purple);
+  margin-top: 5px;
+}
+.lookbook {
+  width: min(630px, calc(100% - 24px));
+}
+.lookbook header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  padding-block: 12px;
+}
+.lookbook .sheet-inner {
+  padding-top: 0;
+}
+.look-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+}
+.look-grid button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: linear-gradient(155deg, #212b46, #29203d);
+  border: 1px solid #474462;
+  border-radius: 6px;
+  padding: 8px 3px;
+}
+.look-grid button[aria-pressed='true'] {
+  border-color: var(--cyan);
+}
+.look-grid button > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+.look-grid .fighter-art {
+  display: block;
+  width: 88%;
+  height: auto;
+}
+.look-grid strong {
+  font: 700 16px var(--display);
+}
+.stage-pause,
+.riposte-call {
+  display: none;
+}
+@media (max-width: 720px), (max-height: 550px) and (orientation: landscape) and (max-width: 950px) {
+  .battle[data-live='true'] .stage-cap {
+    padding-block: 0;
+    min-height: 44px;
+  }
+  .battle[data-live='true'] .battle-bar,
+  .battle[data-live='true'] .stage-code {
+    display: none;
+  }
+  .stage-pause {
+    display: grid;
+    height: 44px;
+    width: 44px;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    color: var(--ink);
+  }
+  .stage-tools {
+    gap: 4px;
+  }
+  .riposte-call {
+    display: block;
+    position: absolute;
+    bottom: 3%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #131630;
+    color: var(--cyan);
+    font: 700 13px var(--display);
+  }
+}
+@media (max-width: 430px) {
+  .strike-suffix {
+    display: none;
+  }
+  .look-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) and (max-width: 950px) {
+  .arena-room .deck-hint,
+  .arena-room .command kbd {
+    display: none;
+  }
+  .arena-room .command {
+    display: grid;
+    grid-template-columns: 19px 1fr;
+    gap: 2px 7px;
+    align-items: center;
+    padding: 5px 7px;
+  }
+  .arena-room .command > div {
+    grid-row: span 2;
+    margin: 0;
+  }
+  .arena-room .command small {
+    margin: 0;
+  }
+  .arena-room .deck .panel-heading {
+    padding: 5px 10px;
+  }
+}

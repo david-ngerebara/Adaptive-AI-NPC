@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { INITIAL_STATE } from './balance.ts';
 import { advanceFrame } from './simulate.ts';
-import { getDifficultyForStreak, loadMeta, saveMeta, UNLOCK_COUNTER_STREAK } from './progression.ts';
+import type { Difficulty } from './difficulty.ts';
+import {
+  addResult,
+  persistResult,
+  pointsForRound,
+  getDifficultyForStreak,
+  loadMeta,
+  STORAGE_KEY,
+} from './progression.ts';
 import { rollPerkChoices } from './perks.ts';
 import { snapshot } from './opponent.ts';
 import { playMove, type PlayerMove } from './player.ts';
@@ -10,7 +18,7 @@ import type { GameState, PerkDef, PerkId } from './model.ts';
 
 const fresh = (): GameState => structuredClone(INITIAL_STATE);
 
-export function useDuel() {
+export function useDuel(difficulty: Difficulty) {
   const [initial] = useState(() => ({
     game: fresh(),
     meta: loadMeta(),
@@ -42,6 +50,17 @@ export function useDuel() {
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY) {
+        session.meta = loadMeta();
+        paint();
+      }
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [session]);
 
   const cancel = useCallback(() => {
     request.current?.abort();
@@ -108,19 +127,17 @@ export function useDuel() {
       if (result === 'GAME_OVER_WIN' || result === 'GAME_OVER_LOSE') {
         cancel();
         if (!game.practice) {
-          if (result === 'GAME_OVER_WIN') {
-            session.streak++;
-            session.meta.wins++;
-            session.meta.bestStreak = Math.max(session.streak, session.meta.bestStreak);
-            session.unlockedNow =
-              !session.meta.unlockedCounter && session.streak >= UNLOCK_COUNTER_STREAK;
-            session.meta.unlockedCounter ||= session.unlockedNow;
-            session.choices = rollPerkChoices(game.perks);
-          } else {
-            session.meta.losses++;
-            session.streak = 0;
-          }
-          saveMeta(session.meta);
+          const won = result === 'GAME_OVER_WIN';
+          session.streak = won ? session.streak + 1 : 0;
+          if (won) session.choices = rollPerkChoices(game.perks);
+          const outcome = { won, streak: session.streak, points: pointsForRound(game) };
+          const prior = session.meta;
+          session.meta = addResult(prior, outcome);
+          session.unlockedNow = !prior.unlockedCounter && session.meta.unlockedCounter;
+          void persistResult(prior, outcome).then((meta) => {
+            session.meta = meta;
+            paint();
+          });
         }
         paint();
         return;
@@ -142,9 +159,10 @@ export function useDuel() {
       if (!continuing) session.streak = 0;
       const game = fresh();
       game.practice = practice;
+      game.level = continuing ? old.level : difficulty;
       game.round = session.streak + 1;
       game.perks = continuing ? [...old.perks, ...(perk ? [perk] : [])] : [];
-      game.ai.difficulty = getDifficultyForStreak(session.streak);
+      game.ai.difficulty = getDifficultyForStreak(session.streak, game.level);
       game.ai.maxHp += game.ai.difficulty.hpBonus;
       game.ai.hp = game.ai.maxHp;
       game.status = practice ? 'PLAYING' : 'CONNECTING';
@@ -157,7 +175,7 @@ export function useDuel() {
       // A restart can replace a round while the connection screen is already visible.
       if (!practice) void getPlan(game);
     },
-    [cancel, getPlan, session],
+    [cancel, getPlan, session, difficulty],
   );
 
   const pause = useCallback(() => {

@@ -21,6 +21,8 @@ The client supplies a snapshot, the last player inputs in chronological order, a
 Your commands execute in order when your fighter recovers. LIGHT deals 10 after 200ms; HEAVY deals 30 after 600ms;
 DELAYED deals 35 after 900ms. PARRY guards for 250ms and can stun, DODGE evades for 400ms,
 FEINT fakes a windup, WAIT skips a beat. The opponent can heal 30 during a long opening and has limited stamina.
+Match the selected difficulty. On easy, telegraph your attacks and frequently WAIT so a beginner can respond.
+On normal, adapt with a mix of strikes and defenses. On hard, punish repeated moves and short recovery windows.
 Vary timing, adapt to what happened and respect the observed stage of the duel. Use the stance that fits your plan.
 Write one brief public tactical callout (under 90 characters) in the first person, like an arcade rival.
 Return only the requested game commands and callout.`;
@@ -80,7 +82,10 @@ async function readSnapshot(req) {
       throw new Error('fighter');
     return { hp: number(unit.hp, 140), phase: unit.phase, action: unit.action };
   };
+  const difficulty = body.difficulty === undefined ? 'normal' : body.difficulty;
+  if (!['easy', 'normal', 'hard'].includes(difficulty)) throw new Error('difficulty');
   return {
+    difficulty,
     player: fighter(body.player, playerMoves),
     echo: fighter(body.echo, moves),
     stamina: number(body.stamina, 100),
